@@ -275,7 +275,7 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
   }
 
   function recentsText() {
-    return container.querySelector('[role="region"][aria-label="Recents"]')?.textContent ?? "";
+    return container.querySelector('[role="region"][aria-label="最近访问"]')?.textContent ?? "";
   }
 
   it("omits pinned agents, tasks, and projects from Recents and updates when pinning or unpinning", () => {
@@ -334,6 +334,6 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/issues");
 
-    expect(container.querySelector('[role="region"][aria-label="Recents"]')).toBeNull();
+    expect(container.querySelector('[role="region"][aria-label="最近访问"]')).toBeNull();
   });
 });

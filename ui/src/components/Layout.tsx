@@ -264,16 +264,16 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
     <AppsMobileNav />
   ) : null;
   const mobileDrawerContextualLabel = isAgentChatRoute
-    ? "Chats"
+    ? "聊天"
     : shellRoute.builtInContextualSurface === "agent"
-      ? "Agent"
+      ? "智能体"
       : isCompanySettingsRoute
-        ? "Settings"
+        ? "设置"
         : appDetailApplicationId || isAppsRoute || isToolsRoute
-          ? "Apps"
+          ? "应用"
           : shellRoute.builtInContextualSurface === "skills"
-            ? "Skills"
-            : routeSidebarSlot?.displayName ?? "Section";
+            ? "技能"
+            : routeSidebarSlot?.displayName ?? "分区";
   const defaultMobileDrawerPane: "workspace" | "contextual" =
     hasSecondarySidebar && mobileContextualNav == null ? "contextual" : "workspace";
   const [mobileDrawerPane, setMobileDrawerPane] = useState<"workspace" | "contextual">(defaultMobileDrawerPane);
@@ -697,7 +697,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
           data-slot="mobile-drawer-backdrop"
           className="fixed inset-0 z-40 bg-black/50"
           onClick={() => setSidebarOpen(false)}
-          aria-label="Close sidebar"
+          aria-label="关闭侧边栏"
         />
       )}
       {isMobile ? (
@@ -729,7 +729,7 @@ export function Layout({ sidebarSections }: { sidebarSections?: ReactNode }) {
                 {mobileDrawerPane === "contextual" ? (
                   <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : null}
-                <span className="truncate">Workspace</span>
+                <span className="truncate">工作区</span>
               </button>
               <button
                 type="button"

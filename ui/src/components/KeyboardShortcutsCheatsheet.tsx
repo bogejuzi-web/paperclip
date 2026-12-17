@@ -15,48 +15,48 @@ interface ShortcutSection {
 
 const sections: ShortcutSection[] = [
   {
-    title: "Inbox",
+    title: "收件箱",
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
-      { keys: ["←"], label: "Collapse selected group" },
-      { keys: ["→"], label: "Expand selected group" },
-      { keys: ["Enter"], label: "Open selected item" },
-      { keys: ["a"], label: "Archive item" },
-      { keys: ["y"], label: "Archive item" },
-      { keys: ["r"], label: "Mark as read" },
-      { keys: ["U"], label: "Mark as unread" },
+      { keys: ["j"], label: "向下移动" },
+      { keys: ["↓"], label: "向下移动" },
+      { keys: ["k"], label: "向上移动" },
+      { keys: ["↑"], label: "向上移动" },
+      { keys: ["←"], label: "收起选中的分组" },
+      { keys: ["→"], label: "展开选中的分组" },
+      { keys: ["Enter"], label: "打开选中的项目" },
+      { keys: ["a"], label: "归档项目" },
+      { keys: ["y"], label: "归档项目" },
+      { keys: ["r"], label: "标记为已读" },
+      { keys: ["U"], label: "标记为未读" },
     ],
   },
   {
-    title: "Task detail",
+    title: "任务详情",
     shortcuts: [
-      { keys: ["y"], label: "Quick-archive back to inbox" },
-      { keys: ["g", "i"], label: "Go to inbox" },
-      { keys: ["g", "c"], label: "Focus comment composer" },
+      { keys: ["y"], label: "快速归档并返回收件箱" },
+      { keys: ["g", "i"], label: "前往收件箱" },
+      { keys: ["g", "c"], label: "聚焦评论编辑框" },
     ],
   },
   {
-    title: "Decisions",
+    title: "决策",
     shortcuts: [
-      { keys: ["j"], label: "Move down" },
-      { keys: ["↓"], label: "Move down" },
-      { keys: ["k"], label: "Move up" },
-      { keys: ["↑"], label: "Move up" },
-      { keys: ["Enter"], label: "Open or close selected decision" },
-      { keys: ["x"], label: "Dismiss selected decision" },
+      { keys: ["j"], label: "向下移动" },
+      { keys: ["↓"], label: "向下移动" },
+      { keys: ["k"], label: "向上移动" },
+      { keys: ["↑"], label: "向上移动" },
+      { keys: ["Enter"], label: "打开或关闭选中的决策" },
+      { keys: ["x"], label: "忽略选中的决策" },
     ],
   },
   {
-    title: "Global",
+    title: "全局",
     shortcuts: [
-      { keys: ["/"], label: "Search current page or quick search" },
-      { keys: ["c"], label: "New task" },
+      { keys: ["/"], label: "搜索当前页面或快速搜索" },
+      { keys: ["c"], label: "新建任务" },
       { keys: ["["], label: "Toggle sidebar" },
       { keys: ["]"], label: "Toggle panel" },
-      { keys: ["?"], label: "Show keyboard shortcuts" },
+      { keys: ["?"], label: "显示键盘快捷键" },
     ],
   },
 ];
@@ -90,7 +90,7 @@ export function KeyboardShortcutsCheatsheetContent() {
                       <span key={key} className="flex items-center gap-1">
                         {i > 0 && (
                           <span className="text-xs text-muted-foreground">
-                            {shortcut.combo ? "+" : "then"}
+                            {shortcut.combo ? "+" : "然后"}
                           </span>
                         )}
                         <KeyCap>{key}</KeyCap>
@@ -105,7 +105,7 @@ export function KeyboardShortcutsCheatsheetContent() {
       </div>
       <div className="border-t border-border px-5 py-3">
         <p className="text-xs text-muted-foreground">
-          Press <KeyCap>Esc</KeyCap> to close &middot; Shortcuts are disabled in text fields
+          按 <KeyCap>Esc</KeyCap> 关闭 · 在文本框中禁用快捷键
         </p>
       </div>
     </>
@@ -123,7 +123,7 @@ export function KeyboardShortcutsCheatsheet({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md gap-0 p-0 overflow-hidden" showCloseButton={false}>
         <DialogHeader className="px-5 pt-5 pb-3">
-          <DialogTitle className="text-base">Keyboard shortcuts</DialogTitle>
+          <DialogTitle className="text-base">键盘快捷键</DialogTitle>
         </DialogHeader>
         <KeyboardShortcutsCheatsheetContent />
       </DialogContent>
