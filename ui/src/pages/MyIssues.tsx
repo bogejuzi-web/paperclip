@@ -21,7 +21,7 @@ export function MyIssues() {
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "My Tasks" }]);
+    setBreadcrumbs([{ label: "我的任务" }]);
   }, [setBreadcrumbs]);
 
   const issuesQuery = useQuery({
@@ -37,8 +37,8 @@ export function MyIssues() {
       <EmptyState
         icon={ListTodo}
         message={streamlinedUiEnabled
-          ? "Select an organization to view your tasks."
-          : "Select a company to view your tasks."}
+          ? "选择组织以查看您的任务。"
+          : "选择公司以查看您的任务。"}
       />
     );
   }
@@ -53,7 +53,7 @@ export function MyIssues() {
       <QueryErrorState
         size="page"
         error={issuesView.error}
-        action="load your tasks"
+        action="加载您的任务"
         onRetry={issuesView.retry}
         retrying={issuesView.isFetching}
       />
@@ -68,7 +68,7 @@ export function MyIssues() {
   return (
     <div className="space-y-4">
       {myIssues.length === 0 && (
-        <EmptyState icon={ListTodo} message="No tasks assigned to you." />
+        <EmptyState icon={ListTodo} message="暂无分配给您的任务。" />
       )}
 
       {myIssues.length > 0 && (
