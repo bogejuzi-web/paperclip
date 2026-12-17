@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { lstat, mkdtemp, readFile, readlink, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, readlink, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "smol-toml";
@@ -66,7 +66,7 @@ it("creates invocation-owned profiles, preserves selected profile settings, and 
   expect(JSON.stringify(parsed)).not.toContain(encodeURIComponent(input.headers.authorization));
   expect(parsed.model).toBe("chosen-model");
   expect(parsed.otel).toMatchObject({ log_agent_responses: true, tool_result: { max_bytes: 65536 } });
-  expect((await stat(join(root, a.filename))).mode & 0o777).toBe(0o600);
+  if (process.platform !== "win32") expect((await stat(join(root, a.filename))).mode & 0o777).toBe(0o600);
   const args = ["exec", "--profile=review", "resume", "session", "-"];
   replaceCodexProfileArgs(args, a.name);
   expect(args).toEqual(["--profile", a.name, "exec", "resume", "session", "-"]);
@@ -94,8 +94,10 @@ it("isolates overlapping ACPX export settings while sharing the saved provider c
   expect(parse(await readFile(join(b, "config.toml"), "utf8")).otel).toMatchObject({ exporter: "none" });
   expect(parse(await readFile(join(a, "config.toml"), "utf8")).model).toBe("retained-model");
   expect(await readFile(join(home, "config.toml"), "utf8")).toBe('model = "retained-model"\n');
-  expect((await stat(a)).mode & 0o777).toBe(0o700);
-  expect((await stat(join(a, "config.toml"))).mode & 0o777).toBe(0o600);
+  if (process.platform !== "win32") {
+    expect((await stat(a)).mode & 0o777).toBe(0o700);
+    expect((await stat(join(a, "config.toml"))).mode & 0o777).toBe(0o600);
+  }
 });
 
 it.each([true, false])("preserves refreshed Codex credentials across repeated and replacement preparations with export %s", async enabled => {
@@ -112,6 +114,27 @@ it.each([true, false])("preserves refreshed Codex credentials across repeated an
   for (const prepared of [repeated, replacement]) {
     expect(JSON.parse(await readFile(join(prepared, "auth.json"), "utf8")).tokens.refresh_token).toBe("refreshed-fixture-token");
   }
+});
+
+it.skipIf(process.platform !== "win32")("keeps Codex SQLite paths short without sharing export settings or losing saved conversations", async () => {
+  const root = await mkdtemp(join(tmpdir(), "pc-")); roots.push(root);
+  const home = join(root, "h".repeat(165 - root.length - 1));
+  await mkdir(join(home, "sessions"), { recursive: true });
+  await writeFile(join(home, "auth.json"), "fixture-auth");
+  await writeFile(join(home, "sessions", "saved-conversation.jsonl"), "saved before upgrade");
+  const agentId = "a".repeat(36);
+  const launch = buildProviderObservabilityLaunch({ ...input, agentId, kind: "codex", compatibilityKey: "b".repeat(64) });
+  const prepared = await prepareAcpxCodexObservabilityHome(home, launch, agentId);
+  expect(join(prepared, "state_5.sqlite-wal").length).toBeLessThan(250);
+  expect(await prepareAcpxCodexObservabilityHome(home, launch, agentId)).toBe(prepared);
+  const otherSettings = await prepareAcpxCodexObservabilityHome(home, { ...launch, compatibilityKey: "c".repeat(64) }, agentId);
+  const otherAgentId = "d".repeat(36);
+  const otherAgentLaunch = buildProviderObservabilityLaunch({ ...input, agentId: otherAgentId, kind: "codex", compatibilityKey: launch.compatibilityKey });
+  const otherAgent = await prepareAcpxCodexObservabilityHome(home, otherAgentLaunch, otherAgentId);
+  expect(new Set([prepared, otherSettings, otherAgent]).size).toBe(3);
+  expect(await readFile(join(prepared, "auth.json"), "utf8")).toBe("fixture-auth");
+  expect(await readFile(join(prepared, "sessions", "saved-conversation.jsonl"), "utf8")).toBe("saved before upgrade");
+  expect(parse(await readFile(join(prepared, "config.toml"), "utf8")).otel).toMatchObject({ log_agent_responses: true });
 });
 
 it("keeps OpenCode export opt-in and credentials out of ordinary task environment projections", () => {

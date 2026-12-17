@@ -1,6 +1,6 @@
 import { chmod, mkdir, readFile, readlink, rename, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { parse, stringify } from "smol-toml";
 import type { ProviderObservabilityLaunch } from "./agent-observability.js";
 
@@ -12,13 +12,22 @@ export async function prepareAcpxCodexObservabilityHome(home: string, launch: Pr
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(agentId) || !/^[A-Za-z0-9_-]{1,128}$/.test(launch.compatibilityKey) || launch.kind !== "codex" || !launch.otelConfig) {
     throw new Error("Invalid Codex observability launch");
   }
-  const parent = path.join(home, "paperclip-observability");
   // Subscription agents share the company home and compatibility key, but
   // their resource attributes differ. Never let their configs share a file.
-  const owner = path.join(parent, agentId);
-  const target = path.join(owner, launch.compatibilityKey);
+  const legacyParent = path.join(home, "paperclip-observability");
+  const legacyOwner = path.join(legacyParent, agentId);
+  let target = path.join(legacyOwner, launch.compatibilityKey);
+  // Leave room for SQLite sidecars and journal suffixes under the Win32 path
+  // limit. Keep existing homes when their paths already fit.
+  if (process.platform === "win32" && path.join(target, "state_5.sqlite-wal").length >= 250) {
+    const key = createHash("sha256").update(`${agentId}/${launch.compatibilityKey}`).digest("hex").slice(0, 32);
+    target = path.join(home, "pc-otel", key);
+  }
   await mkdir(target, { recursive: true, mode: 0o700 });
-  await chmod(parent, 0o700); await chmod(owner, 0o700); await chmod(target, 0o700);
+  const parent = path.dirname(target);
+  if (parent === legacyOwner) await chmod(legacyParent, 0o700);
+  await chmod(parent, 0o700);
+  await chmod(target, 0o700);
   async function atomicFile(name: string, contents: string | Buffer) {
     const temporary = path.join(target, `.${name}-${randomUUID()}.tmp`);
     try {

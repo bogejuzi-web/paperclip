@@ -108,6 +108,10 @@ process using existing ownership checks. Conversation compatibility is
 separate, so a safe replacement can resume the saved conversation. Recovery
 never replays an uncertain turn merely to apply new export settings.
 
+On Windows, legacy ACPX Codex uses a shorter launch directory for long
+observability paths so SQLite can open its state files. The launch directory
+continues to use the managed home's credentials and saved conversations.
+
 Missing, disabled, invalid or unavailable configuration runs without company
 export and reports a sanitized availability diagnostic where relevant. Native
 export rejection/timeouts do not determine task success; exporter deadlines
