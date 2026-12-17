@@ -95,7 +95,7 @@ describe("MobileBottomNav", () => {
     expect(badge()?.textContent).toBe("1");
     client.setQueryData(key, Array.from({ length: 103 }, () => ({ isUnreadForMe: true })));
     await vi.waitFor(() => expect(badge()?.textContent).toBe("99+"));
-    expect(chat.getAttribute("aria-label")).toBe("Chat, 103 unread conversations");
+    expect(chat.getAttribute("aria-label")).toBe("聊天，103 条未读对话");
     client.setQueryData(key, []);
     await vi.waitFor(() => expect(badge()).toBeNull());
     expect(chat.getAttribute("aria-label")).toBeNull();
@@ -130,7 +130,7 @@ describe("MobileBottomNav", () => {
     renderNav();
 
     const chat = container.querySelector('a[href$="/chats"]');
-    expect(chat?.getAttribute("aria-label")).toBe("Chat, 500 unread conversations");
+    expect(chat?.getAttribute("aria-label")).toBe("聊天，500 条未读对话");
     expect(reads).toBeLessThanOrEqual(size);
   });
 

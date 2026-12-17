@@ -4,7 +4,7 @@ import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
-const label = "Slack the Paperclip team";
+const label = "通过 Slack 联系 Paperclip 团队";
 
 export function SidebarSlackFeedback({ feedback, className }: {
   feedback: NonNullable<CloudStackPortfolio["slackFeedback"]>;
@@ -24,16 +24,16 @@ export function SidebarSlackFeedback({ feedback, className }: {
       </Tooltip>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Your private Slack channel</DialogTitle>
+          <DialogTitle>你的专属 Slack 频道</DialogTitle>
           <DialogDescription>
-            {"message" in feedback ? feedback.message : "Open your shared channel to talk with the Paperclip team. If you still need to join, check your organization owner’s inbox for the Slack invitation."}
+            {"message" in feedback ? feedback.message : "打开共享频道，与 Paperclip 团队交流。如果你还未加入，请查看组织所有者的收件箱，获取 Slack 邀请。"}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           {"href" in feedback ? (
-            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">Open Slack channel</a></Button>
+            <Button asChild><a href={feedback.href} target="_blank" rel="noreferrer">打开 Slack 频道</a></Button>
           ) : (
-            <DialogClose asChild><Button>Got it</Button></DialogClose>
+            <DialogClose asChild><Button>知道了</Button></DialogClose>
           )}
         </DialogFooter>
       </DialogContent>

@@ -46,8 +46,8 @@ type MobileNavItem = MobileNavLinkItem | MobileNavActionItem;
 
 function chatTab(unread: number): MobileNavLinkItem {
   return {
-    type: "link", to: "/chats", label: "Chat", icon: MessageCircle, badge: unread,
-    ariaLabel: unread > 0 ? `Chat, ${unread} unread conversation${unread === 1 ? "" : "s"}` : undefined,
+    type: "link", to: "/chats", label: "聊天", icon: MessageCircle, badge: unread,
+    ariaLabel: unread > 0 ? `聊天，${unread} 条未读对话` : undefined,
   };
 }
 
@@ -74,38 +74,38 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
   const items = useMemo<MobileNavItem[]>(
     () => coordinatorWorkspaceEnabled ? [
       ...(responsibilitiesHome
-        ? [{ type: "link", to: homePath, label: "Home", icon: House } as MobileNavItem]
+        ? [{ type: "link", to: homePath, label: "首页", icon: House } as MobileNavItem]
         : []),
       chatTab(unreadChats),
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "link", to: "/decisions", label: "Inbox", icon: Inbox, badge: attentionCount },
-      { type: "action", label: "New task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/issues", label: "任务", icon: CircleCheck },
+      { type: "link", to: "/decisions", label: "收件箱", icon: Inbox, badge: attentionCount },
+      { type: "action", label: "新建任务", icon: SquarePen, onClick: () => openNewIssue() },
     ] : !agentChatEnabled && !combinedInboxTasksEnabled ? [
-      { type: "link", to: homePath, label: "Home", icon: House },
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: homePath, label: "首页", icon: House },
+      { type: "link", to: "/issues", label: "任务", icon: CircleCheck },
+      { type: "action", label: "新建任务", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/agents/all", label: "智能体", icon: Users },
       {
         type: "link",
         to: "/inbox",
-        label: "Inbox",
+        label: "收件箱",
         icon: Inbox,
         badge: inboxBadge.inbox,
       },
     ] : [
-      { type: "link", to: homePath, label: "Home", icon: House },
+      { type: "link", to: homePath, label: "首页", icon: House },
       ...(agentChatEnabled ? [chatTab(unreadChats)] : []),
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "action", label: "新建任务", icon: SquarePen, onClick: () => openNewIssue() },
       {
         type: "link",
         to: "/issues",
-        label: "Tasks",
+        label: "任务",
         icon: CircleCheck,
         badge: combinedInboxTasksEnabled ? inboxBadge.inbox : undefined,
       },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: "/agents/all", label: "智能体", icon: Users },
       ...(!combinedInboxTasksEnabled
-        ? [{ type: "link", to: "/inbox", label: "Inbox", icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
+        ? [{ type: "link", to: "/inbox", label: "收件箱", icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
         : []),
     ],
     [unreadChats, openNewIssue, inboxBadge.inbox, agentChatEnabled, combinedInboxTasksEnabled, coordinatorWorkspaceEnabled, attentionCount, homePath, responsibilitiesHome],
@@ -118,7 +118,7 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
       )}
       data-visible={visible}
       inert={!visible}
-      aria-label="Mobile navigation"
+      aria-label="移动端导航"
     >
       <div
         className="grid h-16 px-1"
