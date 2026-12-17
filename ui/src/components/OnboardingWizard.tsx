@@ -1,4 +1,5 @@
 import { ModelSourceMark } from "./onboarding/ModelSourceMark";
+import { OnboardingCopyContext } from "./onboarding/OnboardingCopyContext";
 import { selectOnboardingModel } from "../lib/onboarding-model-selection";
 import { useQueryView } from "@/components/QueryView";
 import type { AgentRunner, AgentRunnerChoice, AiConnectionBinding } from "@paperclipai/shared";
@@ -61,6 +62,7 @@ import { useLocation, useNavigate, useParams } from "@/lib/router";
 import { useDialog } from "../context/DialogContext";
 import { useCompany } from "../context/CompanyContext";
 import { ApiError } from "../api/client";
+import { errorCodes } from "../api/errors";
 import { companiesApi } from "../api/companies";
 import { useCompanyListQuery } from "../api/companies-query";
 import { agentsApi } from "../api/agents";
@@ -207,7 +209,7 @@ function apiKeyEnvKeyFor(adapterType: string): string {
 export { ONBOARDING_STORAGE_KEY } from "../lib/onboarding-state";
 
 const INCOMPLETE_ONBOARDING_STATE_MESSAGE =
-  "Onboarding state is incomplete. Please restart onboarding and try again.";
+  "引导状态不完整，请重新开始引导后重试。";
 
 /**
  * Thin gate in front of {@link OnboardingWizardInner}. The inner component's
@@ -919,7 +921,7 @@ function OnboardingWizardInner({
           adapterType: "paperclip_runner",
         });
       }
-      setError(err instanceof Error ? err.message : "Could not start right away");
+      setError(err instanceof Error ? err.message : "无法立即开始，请重试。");
     } finally {
       setStartingCloudTrial(false);
     }
@@ -935,7 +937,7 @@ function OnboardingWizardInner({
         visibleEnvironmentIds: loginEnvironmentList.map((environment) => environment.id),
       }), error: null };
     } catch (error) {
-      return { environmentId: null, error: error instanceof Error ? error.message : "Could not resolve the execution environment." };
+      return { environmentId: null, error: error instanceof Error ? error.message : "无法确定执行环境。" };
     }
   }, [
     restoredSetup, createdCompanyId,
@@ -963,11 +965,11 @@ function OnboardingWizardInner({
     || (loginEnvironmentSettingsReady
       && runnerDiscovery.isSuccess && !runnerDiscovery.isFetching && resolvedRunner !== undefined);
   const runnerDiscoveryError = needsRunnerDiscovery && (loginEnvironmentsFailed || loginSettingsFailed || loginPolicyFailed)
-    ? "Could not load execution environment settings. Retry setup."
+    ? "无法加载执行环境设置，请重试。"
     : needsRunnerDiscovery && (runnerDiscoveryView.kind === "error")
-      ? "Could not load runner availability. Retry setup."
+      ? "无法加载运行器可用状态，请重试设置。"
     : needsRunnerDiscovery && runnerDiscovery.isSuccess && resolvedRunner === undefined
-      ? "Runner availability is missing for this harness. Retry setup."
+      ? "缺少此运行环境的运行器可用状态，请重试设置。"
       : null;
   async function retryRunnerAvailability() {
     if (!loginEnvironmentSettingsReady) {
@@ -1001,7 +1003,7 @@ function OnboardingWizardInner({
     hiringAgentRef.current = null;
     setLoading(false);
     setAdapterEnvLoading(false);
-    setError("Configuration changed during setup. Connect again to test the current settings.");
+    setError("设置期间配置发生了变化，请重新连接以测试当前设置。");
   }, [claudeSetupSelectionKey]);
   const adapterSetupSelectionRef = useRef("");
   const adapterEnvErrorSelectionRef = useRef<string | null>(null);
@@ -1138,7 +1140,7 @@ function OnboardingWizardInner({
   });
   const loginComputerReadFailed = candidateRequiresAgent && !loginComputer.ready && loginAgentQuery.isError;
   const loginComputerError = !candidateRequiresAgent || loginComputer.ready ? null
-    : loginComputerReadFailed ? "Could not check your agent's computer." : loginAgent?.lifecycleError ?? null;
+    : loginComputerReadFailed ? "无法检查智能体的计算机。" : loginAgent?.lifecycleError ?? null;
   const [retryingLoginComputer, setRetryingLoginComputer] = useState(false);
   async function retryLoginComputer() {
     if (!createdCompanyId || retryingLoginComputer) return;
@@ -1152,7 +1154,7 @@ function OnboardingWizardInner({
       queryClient.setQueryData(queryKeys.agents.detail(agent.id), agent);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not retry preparing your agent's computer.");
+      setError(cause instanceof Error ? cause.message : "无法重新准备智能体的计算机。");
     } finally {
       setRetryingLoginComputer(false);
     }
@@ -1284,7 +1286,7 @@ function OnboardingWizardInner({
         }
       }
       const provisionalAdapter = disabledTypes.has("process") ? recommendedAdapters[0]?.type : "process";
-      if (!sourceSelected && !provisionalAdapter) throw new Error("No agent adapters are available on this instance.");
+      if (!sourceSelected && !provisionalAdapter) throw new Error("此实例没有可用的智能体适配器。");
       const createAdapter = sourceSelected ? adapterType : provisionalAdapter!;
       const wireCreateAdapter = createAdapter === "antigravity_runtime" ? "paperclip_runner" : createAdapter;
       const wireCreateConfig = createAdapter === "antigravity_runtime" ? { provider: "acpx", acpxAgent: "antigravity" } : {};
@@ -1336,7 +1338,7 @@ function OnboardingWizardInner({
     }).catch(cause => {
       if (!stillTheSameCompany(companyId)) return;
       setSetupError(true);
-      setError(cause instanceof Error ? cause.message : "Could not create agent setup.");
+      setError(cause instanceof Error ? cause.message : "无法创建智能体设置。");
     }).finally(() => {
       preparingSetup.current.delete(companyId);
       setSetupAttempt(attempt => attempt + 1);
@@ -1344,11 +1346,11 @@ function OnboardingWizardInner({
   }, [step, createdCompanyId, agentName, adapterRegistryLoaded, sourceSelected, setupNameConflict, runnerDiscoveryReady, createdAgentId, setupPrepared, setupAttempt, mobileDesktopHandoffAvailable]);
 
   const connectProgress = sourceSelected && !setupPrepared && !createdAgentId && !setupError
-    ? "Creating your agent…"
+    ? "正在创建智能体…"
     : adapterEnvLoading
-      ? "Testing connection…"
+      ? "正在测试连接…"
       : loading
-        ? "Connecting…"
+        ? "正在连接…"
         : null;
   const showAdvancedSetup =
     sourceSelected &&
@@ -1499,7 +1501,7 @@ function OnboardingWizardInner({
     if (companyIdNow === companyIdAtStart || companyIdNow === returnedCompanyId) {
       return true;
     }
-    setError("Organization created, but onboarding switched to another organization.");
+    setError("组织已创建，但引导已切换到另一个组织。");
     return false;
   }
 
@@ -1569,7 +1571,7 @@ function OnboardingWizardInner({
         adapterType: launchAdapterType,
         provider: launchProvider,
       });
-      setError(err instanceof Error ? err.message : "Failed to open your chat. Please try again.");
+      setError(err instanceof Error ? err.message : "无法打开聊天，请重试。");
     } finally {
       setLoading(false);
     }
@@ -1678,7 +1680,7 @@ function OnboardingWizardInner({
         queryClient.setQueryData(queryKeys.agents.detail(id), saved);
       });
       void setupSave.current.catch(cause => {
-        if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : "Could not save agent setup.");
+        if (stillTheSameCompany(companyId)) setError(cause instanceof Error ? cause.message : "无法保存智能体设置。");
       });
     };
     if (step !== 3) { save(); return; }
@@ -1697,7 +1699,7 @@ function OnboardingWizardInner({
     if (!runnerDiscoveryReady) return null;
     if (!createdCompanyId) {
       setAdapterEnvError(
-        "Create or select an organization before testing adapter environment."
+        "测试适配器环境前，请创建或选择组织。"
       );
       return null;
     }
@@ -1742,7 +1744,7 @@ function OnboardingWizardInner({
             method: credentialMode === "api" ? "api_key" : "subscription",
           });
           setAdapterEnvError(
-            "Could not load environment settings to determine which environment to test in. Retry the test.",
+            "无法加载环境设置以确定测试环境，请重试测试。",
           );
           return null;
         }
@@ -1778,7 +1780,7 @@ function OnboardingWizardInner({
           const native = adapters.find(adapter => adapter.type === "paperclip_runner");
           if (!codex || (codex.defaultRunner !== "paperclip" && codex.defaultRunner !== "legacy")
             || !codex.supportedRunners?.includes(codex.defaultRunner)) {
-            throw new Error("Could not confirm Codex runner availability for this environment. Retry setup.");
+            throw new Error("无法确认此环境中的 Codex 运行器是否可用，请重试设置。");
           }
           if (codex.defaultRunner !== "paperclip" && !codex?.disabled && !codex?.overriddenBuiltin
             && !native?.disabled && !native?.overriddenBuiltin) {
@@ -1788,7 +1790,7 @@ function OnboardingWizardInner({
               || typeof probe.details.leaseId !== "string" || !probe.details.leaseId) {
               throw new Error(typeof probe.details?.platformQualificationDiagnostic === "string"
                 ? probe.details.platformQualificationDiagnostic
-                : probe.summary || "The environment's platform qualification could not be confirmed. Retry the connection probe.");
+                : probe.summary || "无法确认环境平台是否符合要求，请重试连接检测。");
             }
             const refreshed = await queryClient.fetchQuery({ queryKey: availabilityKey, staleTime: 0,
               queryFn: () => adaptersApi.list({ companyId: createdCompanyId, environmentId }, { signal }) });
@@ -1797,7 +1799,7 @@ function OnboardingWizardInner({
             const defaultRunner = refreshedCodex?.defaultRunner;
             if ((defaultRunner !== "paperclip" && defaultRunner !== "legacy")
               || !refreshedCodex?.supportedRunners?.includes(defaultRunner)) {
-              throw new Error("Could not confirm the environment's default runner. Retry setup.");
+              throw new Error("无法确认环境的默认运行器，请重试设置。");
             }
           }
         }
@@ -1839,7 +1841,7 @@ function OnboardingWizardInner({
               const preferred = preferredCandidates.find((candidate) => discovered.some((entry) => entry.id === candidate));
               resolvedAntigravityModel = preferred ?? discovered[0]?.id ?? antigravityCandidate?.model ?? "";
               if (!resolvedAntigravityModel) {
-                throw new Error("No Google Antigravity models are available for this Google account.");
+                throw new Error("此 Google 账户没有可用的 Google Antigravity 模型。");
               }
             } else {
               resolvedAntigravityModel = preferredCandidates[0]
@@ -1894,7 +1896,7 @@ function OnboardingWizardInner({
       });
       adapterEnvErrorSelectionRef.current = selection || null;
       setAdapterEnvError(
-        err instanceof Error ? err.message : "Adapter environment test failed"
+        err instanceof Error ? err.message : "适配器环境测试失败"
       );
       return null;
     } finally {
@@ -1940,7 +1942,9 @@ function OnboardingWizardInner({
         step: "name_org",
         reason: "company_create_failed",
       });
-      setError(err instanceof Error ? err.message : "Failed to create organization");
+      setError(err instanceof ApiError && errorCodes(err).includes("cloud_managed")
+        ? "组织由 Paperclip Cloud 创建，请前往 Cloud 创建组织。"
+        : err instanceof Error ? `创建组织失败：${err.message}` : "创建组织失败");
     } finally {
       creatingCompanyRef.current = false;
       setLoading(false);
@@ -1955,7 +1959,7 @@ function OnboardingWizardInner({
     if (!setupPrepared && !createdAgentId) return;
     if (incomingConnection) connectedProviderRef.current = incomingConnection;
     if (!connectionModelReady) {
-      setError("Choose a model for this gateway connection before connecting your agent.");
+      setError("连接智能体前，请为此网关连接选择模型。");
       return;
     }
     if (createdAgentId && connectedSelectionRef.current?.selection === connectionSelection) {
@@ -2025,9 +2029,9 @@ function OnboardingWizardInner({
         setError(
           nativeConnectionError || (result.status === "fail"
             ? cloudInstance
-              ? "Paperclip couldn't finish connecting this agent. Try connecting again."
-              : "The environment test failed. Fix the reported checks before you hire this agent."
-            : "No working authentication was found. Fix the reported checks before you hire this agent."),
+              ? "Paperclip 无法完成智能体连接，请重试。"
+              : "环境测试失败，请先解决检查中报告的问题，再启用智能体。"
+            : "未找到可用的身份验证，请先解决检查中报告的问题，再启用智能体。"),
         );
         return;
       }
@@ -2114,7 +2118,7 @@ function OnboardingWizardInner({
         provider: managedProvider ?? adapterType,
         method: credentialMode === "api" ? "api_key" : "subscription",
       });
-      setError(err instanceof Error ? err.message : "Failed to create agent");
+      setError(err instanceof Error ? err.message : "创建智能体失败");
     } finally {
       if (hiringAgentRef.current === attempt) hiringAgentRef.current = null;
       if (activeClaudeQualification.current?.attempt === attempt) activeClaudeQualification.current = null;
@@ -2162,14 +2166,14 @@ function OnboardingWizardInner({
       const result = await runAdapterEnvironmentTest(configWithUnset);
       if (result?.status === "fail") {
         setError(
-          "Retried with ANTHROPIC_API_KEY unset in adapter config, but the environment test is still failing."
+          "已在适配器配置中清除 ANTHROPIC_API_KEY 并重试，但环境测试仍然失败。"
         );
       }
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Failed to unset ANTHROPIC_API_KEY and retry."
+          : "无法清除 ANTHROPIC_API_KEY 并重试。"
       );
     } finally {
       setUnsetAnthropicLoading(false);
@@ -2341,7 +2345,7 @@ function OnboardingWizardInner({
                   total={isFreeInferenceOnboarding ? 2 : ONBOARDING_WIZARD_STEPS.length}
                   labels={
                     isFreeInferenceOnboarding
-                      ? (["Name your organization", "Create your first agent"] as const)
+                      ? (["为组织命名", "创建第一个智能体"] as const)
                       : ONBOARDING_STEP_LABELS
                   }
                   canJumpToStep={(target) => {
@@ -2434,12 +2438,12 @@ function OnboardingWizardInner({
                       title={
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 1
-                            ? "What is the name of your organization?"
+                            ? "你的组织叫什么名字？"
                             : step === 3
-                              ? "Create your first agent"
+                              ? "创建第一个智能体"
                               : step === 4
-                                ? "Connect a model"
-                                : "Let's get started..."}
+                                ? "连接模型"
+                                : "开始使用吧……"}
                         </motion.span>
                       }
                     />
@@ -2461,8 +2465,8 @@ function OnboardingWizardInner({
                       <p className="pt-2 text-base leading-relaxed text-muted-foreground">
                         <motion.span key={step} {...titleSwapMotion} className="inline-block">
                           {step === 4
-                            ? "Paperclip works with your subscription or API keys."
-                            : `${agentName.trim() || "Your first agent"} is ready to work!`}
+                            ? "Paperclip 支持使用订阅或 API 密钥连接。"
+                            : `${agentName.trim() || "你的第一个智能体"}已准备就绪！`}
                         </motion.span>
                       </p>
                     </motion.div>
@@ -2488,12 +2492,12 @@ function OnboardingWizardInner({
               {step === 1 && (
                 <motion.div key="step-1" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-company-name">Name</Label>
+                    <Label htmlFor="onboarding-company-name">名称</Label>
                     <Input
                       id="onboarding-company-name"
                       aria-describedby="onboarding-company-name-hint"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Acme Co., Marketing department, Bob's team"
+                      placeholder="例如：示例公司、市场部、小明的团队"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2505,7 +2509,7 @@ function OnboardingWizardInner({
                       autoFocus
                     />
                     <p id="onboarding-company-name-hint" className="text-sm text-muted-foreground">
-                      You can always change this later
+                      之后可以随时修改
                     </p>
                   </div>
                 </motion.div>
@@ -2520,7 +2524,7 @@ function OnboardingWizardInner({
               {step === 3 && (
                 <motion.div key="step-3" {...stepContentMotion} exit={stepHandoff ? stepContentMotion.exit : undefined} className="mx-auto flex w-full flex-col gap-9">
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="onboarding-agent-name">Agent name</Label>
+                    <Label htmlFor="onboarding-agent-name">智能体名称</Label>
                     {/*
                       Filled, not outlined, and the column's full width — the
                       same field the naming step before the hand-off draws.
@@ -2533,7 +2537,7 @@ function OnboardingWizardInner({
                     <Input
                       id="onboarding-agent-name"
                       className="h-(--sz-44px) rounded-lg border-transparent bg-muted shadow-none dark:bg-muted"
-                      placeholder="e.g. Chief of staff"
+                      placeholder="例如：参谋长"
                       value={agentName}
                       onChange={(e) => setAgentName(e.target.value)}
                       onKeyDown={(e) => {
@@ -2562,14 +2566,14 @@ function OnboardingWizardInner({
                           <div className="flex items-center gap-2">
                             <Sparkles className="size-4 text-primary" />
                             <span className="text-sm font-semibold text-foreground">
-                              Start right away
+                              立即开始
                             </span>
                             <Badge variant="secondary" className="rounded-full text-xs">
                               {resolveCloudTrialModel(cloudTrialStatus?.defaultModel).split("/").pop() ?? "Starter"}
                             </Badge>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Try Paperclip right away without connecting an account. We’ll ask you to connect a model provider when it’s time to continue.
+                            无需连接账户即可立即试用 Paperclip。继续使用时，我们会提示你连接模型提供商。
                           </p>
                         </div>
                         <Button
@@ -2581,11 +2585,11 @@ function OnboardingWizardInner({
                           {startingCloudTrial ? (
                             <>
                               <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-                              Starting…
+                              正在启动…
                             </>
                           ) : (
                             <>
-                              Start free
+                              免费开始
                               <ArrowRight className="size-3.5 ml-1.5" />
                             </>
                           )}
@@ -2606,7 +2610,7 @@ function OnboardingWizardInner({
                   )}
                   <div ref={modelSourceContainer}>
                     <ModelSourceTiles
-                      label="Model source"
+                      label="模型来源"
                       sources={recommendedAdapters.map((opt) => ({
                         id: opt.type,
                         label: CONNECT_SOURCE_NAMES[opt.type] ?? opt.label,
@@ -2640,14 +2644,15 @@ function OnboardingWizardInner({
                     />
 
                     {adapterRegistryLoaded && recommendedAdapters.length === 0 && (
-                      <p role="status" className="text-sm text-muted-foreground">
-                        Claude, Codex, Grok, and Antigravity are unavailable on this instance. Ask an administrator to enable one,
-                        or exit setup and choose New Agent on the Agents page to use another provider.
+              <p role="status" className="text-sm text-muted-foreground">
+                        此实例无法使用 Claude、Codex、Grok 和 Antigravity。请让管理员启用其中一个，
+                        或退出设置并在智能体页面选择新建智能体，以使用其他提供商。
                       </p>
                     )}
                   </div>
 
                   {sourceSelected && createdCompanyId && isOnboardingAdapterType(adapterType) && (
+                    <OnboardingCopyContext.Provider value>
                     <ProviderAuthStep
                       key={createdCompanyId}
                       companyId={createdCompanyId}
@@ -2741,7 +2746,7 @@ function OnboardingWizardInner({
                       onPrimarySubmitRef={step4PrimarySubmitRef}
                       apiCardInstructionOverride={
                         hasGatewaySelection || connectionModels
-                          ? "Choose a model for your saved connection"
+                          ? "为已保存的连接选择模型"
                           : undefined
                       }
                       apiCardOverride={
@@ -2751,7 +2756,7 @@ function OnboardingWizardInner({
                               (gatewayLookupFailed ? (
                                 <>
                                   <p role="alert" className="text-sm text-destructive">
-                                    Your saved gateway connection could not be loaded. Retry to choose a model and connect your agent.
+                                    无法加载已保存的网关连接。请重试，然后选择模型并连接智能体。
                                   </p>
                                   <Button
                                     type="button"
@@ -2761,14 +2766,14 @@ function OnboardingWizardInner({
                                       void connectionModelState.refresh();
                                     }}
                                   >
-                                    Retry loading connection
+                                    重试加载连接
                                   </Button>
                                 </>
                               ) : (
                                 <p role="status" className="text-sm text-muted-foreground">
                                   {connectionModelState.refreshing
-                                    ? "Loading your saved gateway connection…"
-                                    : "Gateway connection saved. Choose a model, then Connect to test it and finish setting up your agent."}
+                                    ? "正在加载已保存的网关连接…"
+                                    : "网关连接已保存。请选择模型，然后点击连接以测试并完成智能体设置。"}
                                 </p>
                               ))}
                             {connectionModels && (
@@ -2794,7 +2799,7 @@ function OnboardingWizardInner({
                                 setModel("");
                               }}
                             >
-                              Use a different API key
+                              使用其他 API 密钥
                             </Button>
                           </>
                         ) : undefined
@@ -2802,7 +2807,7 @@ function OnboardingWizardInner({
                       footerPrimaryOverride={
                         setupError
                           ? {
-                              label: "Retry",
+                              label: "重试",
                               onClick: () => {
                                 setSetupError(false);
                                 setError(null);
@@ -2811,7 +2816,7 @@ function OnboardingWizardInner({
                             }
                           : hasGatewaySelection
                             ? {
-                                label: "Connect",
+                                label: "连接",
                                 disabled: !connectionModelReady || loading || adapterEnvLoading,
                                 onClick: () => {
                                   if (Date.now() - lastStep4EnterAtRef.current > 250) {
@@ -2840,7 +2845,7 @@ function OnboardingWizardInner({
                             }}
                           >
                             <summary className="cursor-pointer text-sm text-muted-foreground">
-                              Advanced
+                              高级设置
                             </summary>
                             <OnboardingGatewaySetup
                               companyId={createdCompanyId}
@@ -2879,7 +2884,7 @@ function OnboardingWizardInner({
                                 }
                                 onClick={() => void retryRunnerAvailability()}
                               >
-                                Retry setup
+                                重试设置
                               </Button>
                             )}
 
@@ -2890,7 +2895,7 @@ function OnboardingWizardInner({
                                   style={{ "--sc": "var(--status-task-done)" } as CSSProperties}
                                 >
                                   <Check className="size-3.5 shrink-0" />
-                                  <span className="font-medium">Passed</span>
+                                  <span className="font-medium">已通过</span>
                                 </div>
                                 <AdapterEnvironmentResult
                                   result={adapterEnvResult}
@@ -2907,9 +2912,7 @@ function OnboardingWizardInner({
                             {shouldSuggestUnsetAnthropicApiKey && (
                               <div className="rounded-md border border-amber-300/60 bg-amber-50/40 px-2.5 py-2 space-y-2">
                                 <p className="text-(length:--text-micro) text-amber-900/90 leading-relaxed">
-                                  Claude failed while{" "}
-                                  <span className="font-mono">ANTHROPIC_API_KEY</span>{" "}
-                                  is set. You can clear it in this adapter config and retry the probe.
+                                  设置了 <span className="font-mono">ANTHROPIC_API_KEY</span> 时 Claude 运行失败。你可以在适配器配置中清除此项并重试检测。
                                 </p>
                                 <Button
                                   size="sm"
@@ -2918,7 +2921,7 @@ function OnboardingWizardInner({
                                   disabled={adapterEnvLoading || unsetAnthropicLoading}
                                   onClick={() => void handleUnsetAnthropicApiKey()}
                                 >
-                                  {unsetAnthropicLoading ? "Retrying..." : "Unset ANTHROPIC_API_KEY"}
+                                  {unsetAnthropicLoading ? "正在重试..." : "清除 ANTHROPIC_API_KEY"}
                                 </Button>
                               </div>
                             )}
@@ -2929,7 +2932,7 @@ function OnboardingWizardInner({
                               !cloudInstance &&
                               !isAntigravity && (
                                 <div className="rounded-md border border-border/70 bg-muted/20 px-2.5 py-2 text-(length:--text-micro) space-y-1.5">
-                                  <p className="font-medium">Manual debug</p>
+                                  <p className="font-medium">手动调试</p>
                                   <p className="text-muted-foreground font-mono break-all">
                                     {adapterType === "codex_local"
                                       ? "codex exec --json -"
@@ -2938,10 +2941,10 @@ function OnboardingWizardInner({
                                         : "claude --print - --output-format stream-json --verbose"}
                                   </p>
                                   <p className="text-muted-foreground">
-                                    Prompt: <span className="font-mono">Respond with hello.</span>
+                                    提示词：<span className="font-mono">Respond with hello.</span>
                                   </p>
                                   <p className="text-muted-foreground">
-                                    If authentication fails, connect your subscription in the browser above or use an API key.
+                                    如果身份验证失败，请在上方浏览器中连接订阅或使用 API 密钥。
                                   </p>
                                 </div>
                               )}
@@ -2989,6 +2992,7 @@ function OnboardingWizardInner({
                         setAdapterEnvError(null);
                       }}
                     />
+                    </OnboardingCopyContext.Provider>
                   )}
                 </motion.div>
               )}
@@ -3012,6 +3016,7 @@ function OnboardingWizardInner({
                   ProviderAuthStep owns the footer directly. */}
               {(isAgentArcStep || step === 1) && !(step === 4 && sourceSelected) && (
                 <FooterNav
+                  backLabel="返回"
                   onBack={
                     canGoBackFromOnboardingStep({ currentStep: step, entryStep })
                       ? () => navigateToStep(backStepFrom(step), "back_button")
@@ -3019,21 +3024,21 @@ function OnboardingWizardInner({
                   }
                   primaryLabel={
                     step === 1
-                      ? "Continue"
+                      ? "继续"
                       : step === 5
-                        ? "Get started"
+                        ? "开始使用"
                         : step === 4
-                          ? "Next"
+                          ? "下一步"
                           : isFreeInferenceOnboarding
-                            ? "Start chatting"
-                            : "Next"
+                            ? "开始聊天"
+                            : "下一步"
                   }
                   loadingLabel={
                     step === 1
-                      ? "Creating..."
+                      ? "正在创建..."
                       : step === 3 && isFreeInferenceOnboarding
-                        ? "Starting..."
-                        : "Launching..."
+                        ? "正在启动..."
+                        : "正在启动..."
                   }
                   loading={step === 4 ? false : step === 3 ? (isFreeInferenceOnboarding && startingCloudTrial) : loading}
                   primaryDisabled={
@@ -3079,10 +3084,10 @@ function AdapterEnvironmentResult({
 }) {
   const statusLabel =
     result.status === "pass"
-      ? "Passed"
+      ? "已通过"
       : result.status === "warn"
-      ? "Warnings"
-      : "Failed";
+      ? "警告"
+      : "失败";
   const statusClass =
     result.status === "pass"
       ? "text-green-700 dark:text-green-300 border-green-300 dark:border-green-500/40 bg-green-50 dark:bg-green-500/10"
@@ -3116,7 +3121,7 @@ function AdapterEnvironmentResult({
             )}
             {showHints && check.hint && (
               <span className="block opacity-90 break-words">
-                Hint: {check.hint}
+                提示：{check.hint}
               </span>
             )}
           </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cn } from "../../lib/utils";
 import type { CredentialMode } from "./ModelSourceTiles";
 import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
+import { useOnboardingCopy } from "./OnboardingCopyContext";
 
 /**
  * The credential-mode switch as a line of text instead of a checkbox — an
@@ -17,10 +18,6 @@ import { LINK_LABEL_FADE_IN, LINK_LABEL_FADE_OUT } from "./onboarding-motion";
  * holds up because they are right above it.
  */
 
-const LINK_LABEL: Record<CredentialMode, string> = {
-  subscription: "Use subscription instead",
-  api: "Use API key instead",
-};
 const NATIVE_MODES: CredentialMode[] = ["subscription", "api"];
 
 const OTHER_MODE: Record<CredentialMode, CredentialMode> = {
@@ -43,6 +40,10 @@ function ModeLink({ destination, onClick, modes }: {
   onClick: () => void;
   modes: CredentialMode[];
 }) {
+  const zh = useOnboardingCopy();
+  const LINK_LABEL: Record<CredentialMode, string> = zh
+    ? { subscription: "改用订阅", api: "改用 API 密钥" }
+    : { subscription: "Use subscription instead", api: "Use API key instead" };
   return (
     <button
       type="button"

@@ -17,6 +17,7 @@ import { QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ConnectionChoiceList } from "@/features/connections/ConnectionChoiceList";
 import { ConnectionAccessDefaults, connectionDefaultSummarySentence } from "@/features/connections/ConnectionSetupFlow";
 import { AccountProviderTiles } from "../onboarding/ModelSourceTiles";
+import { useOnboardingCopy } from "../onboarding/OnboardingCopyContext";
 import { PluginTile } from "@/pages/apps/PluginMarketplace";
 import { AppLogo } from "@/pages/apps/AppLogo";
 import { Button } from "@/components/ui/button";
@@ -105,6 +106,7 @@ export function AiProviderSetup({
     binding: Exclude<AiConnectionBinding, { mode: "responsible_user" }>,
   ) => void;
 }) {
+  const zh = useOnboardingCopy();
   const [provider, setProvider] = useState<ProviderChoice | undefined>(
     reconnect
       ? reconnect.routing?.kind === "gateway" ||
@@ -253,16 +255,15 @@ export function AiProviderSetup({
   }
   const modelSettings = (
     <label className="block space-y-2 text-xs text-muted-foreground">
-      Model IDs (comma separated)
+      {zh ? "模型 ID（用逗号分隔）" : "Model IDs (comma separated)"}
       <Input
-        aria-label="Model IDs"
+        aria-label={zh ? "模型 ID" : "Model IDs"}
         value={models}
         onChange={(e) => setModels(e.target.value)}
         disabled={Boolean(reconnect)}
       />
       <span className="block">
-        Use the provider’s model ID or your gateway’s alias. You can
-        also enter one on the agent.
+        {zh ? "使用提供商的模型 ID 或网关别名，也可以稍后在智能体中输入。" : "Use the provider’s model ID or your gateway’s alias. You can also enter one on the agent."}
       </span>
     </label>
   );
@@ -272,7 +273,7 @@ export function AiProviderSetup({
       companyId={companyId}
       extra={advanced ? modelSettings : undefined}
       agents={agents.data ?? []}
-      sentence={connectionDefaultSummarySentence({ grantKind: ownership === "shared" ? "organization" : "user", authKind: auth === "none" ? "none" : "api_key", installChoice: allAgents ? "all" : "specific", installCount: agentIds.size })}
+      sentence={connectionDefaultSummarySentence({ grantKind: ownership === "shared" ? "organization" : "user", authKind: auth === "none" ? "none" : "api_key", installChoice: allAgents ? "all" : "specific", installCount: agentIds.size, zh })}
       capabilities={{ canCreateOrganizationGrant: canManageConnections, canSetCompanyInstall: canManageConnections }}
       authKind={auth === "none" ? "none" : "api_key"}
       grantKind={ownership === "shared" ? "organization" : "user"}
@@ -283,11 +284,11 @@ export function AiProviderSetup({
       installAgentIds={agentIds}
       setInstallAgentIds={setAgentIds}
       disabled={save.isPending}
-      notice={!canManageConnections ? ["Only a connection manager can share this credential with everyone or give every agent access."] : undefined}
+      notice={!canManageConnections ? [zh ? "只有连接管理员可以将此凭据分享给所有人或允许所有智能体使用。" : "Only a connection manager can share this credential with everyone or give every agent access."] : undefined}
     />
   ) : undefined;
   const cancel = () => reconnect || initialProvider ? onCancel() : setStep("provider");
-  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">Loading connection permissions…</p>;
+  if (!reconnect && (accounts.isPending || accountsView.kind === "reconnecting")) return <p role="status">{zh ? "正在加载连接权限…" : "Loading connection permissions…"}</p>;
   if (!reconnect && accountsView.kind === "error") return <QueryErrorState error={accounts.error} action="load connection permissions" onRetry={accountsView.retry} retrying={accountsView.isFetching} />;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6" onSubmit={(event) => event.stopPropagation()}>
@@ -296,7 +297,7 @@ export function AiProviderSetup({
           <h2 className="text-xl font-semibold">
             {step === "provider"
               ? "Connect a model provider"
-              : `${reconnect ? "Reconnect" : "Connect"} ${label}`}
+              : zh && provider === "gateway" ? "连接自定义网关" : `${reconnect ? "Reconnect" : "Connect"} ${label}`}
           </h2>
         </div>
       )}
@@ -350,9 +351,9 @@ export function AiProviderSetup({
           {(provider === "gateway" || provider === "local") && (
             <>
               <label className="block space-y-2 text-xs text-muted-foreground">
-                Provider URL
+                {zh ? "提供商网址" : "Provider URL"}
                 <Input
-                  aria-label="Provider URL"
+                  aria-label={zh ? "提供商网址" : "Provider URL"}
                   placeholder={
                     provider === "local"
                       ? "http://localhost:11434/v1"
@@ -364,7 +365,7 @@ export function AiProviderSetup({
                 />
               </label>
               <label className="block space-y-2 text-xs text-muted-foreground">
-                API format
+                {zh ? "API 格式" : "API format"}
                 <Select
                   value={protocol}
                   onValueChange={(v) => {
@@ -374,7 +375,7 @@ export function AiProviderSetup({
                   }}
                   disabled={Boolean(reconnect) || Boolean(initialProtocol)}
                 >
-                  <SelectTrigger aria-label="API format" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+                  <SelectTrigger aria-label={zh ? "API 格式" : "API format"} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className={ANALYTICS_MASK_CLASS}>
@@ -405,29 +406,29 @@ export function AiProviderSetup({
           )}
           {provider !== "openrouter" && (
             <label className="block space-y-2 text-xs text-muted-foreground">
-              Authentication
+              {zh ? "身份验证" : "Authentication"}
               <Select
                 value={auth}
                 onValueChange={(v) => setAuth(v as typeof auth)}
                 disabled={Boolean(reconnect)}
               >
-                <SelectTrigger aria-label="Authentication" className={cn("w-full", ANALYTICS_MASK_CLASS)}>
+                <SelectTrigger aria-label={zh ? "身份验证" : "Authentication"} className={cn("w-full", ANALYTICS_MASK_CLASS)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className={ANALYTICS_MASK_CLASS}>
                   <SelectItem value="bearer">
                     {provider === "bedrock"
                       ? "Bedrock API key"
-                      : "Bearer token"}
+                      : zh ? "Bearer 令牌" : "Bearer token"}
                   </SelectItem>
                   {provider !== "bedrock" && (
                     <>
                       {protocol === "messages" && (
                         <SelectItem value="api_key">
-                          API key · x-api-key
+                          {zh ? "API 密钥 · x-api-key" : "API key · x-api-key"}
                         </SelectItem>
                       )}
-                      <SelectItem value="none">No authentication</SelectItem>
+                      <SelectItem value="none">{zh ? "无需身份验证" : "No authentication"}</SelectItem>
                     </>
                   )}
                 </SelectContent>
@@ -437,9 +438,9 @@ export function AiProviderSetup({
           {
             auth !== "none" && (
               <label className="block space-y-2 text-xs text-muted-foreground">
-                API key
+                {zh ? "API 密钥" : "API key"}
                 <Input
-                  aria-label="API key"
+                  aria-label={zh ? "API 密钥" : "API key"}
                   type="password"
                   autoComplete="new-password"
                   value={apiKey}
@@ -450,14 +451,13 @@ export function AiProviderSetup({
           }
           {reconnect && <details><summary className="cursor-pointer text-sm text-muted-foreground">Model settings</summary>{modelSettings}</details>}
           <p className="text-xs text-muted-foreground">
-            Test the connection with your chosen model in the agent’s execution
-            environment after connecting.
+            {zh ? "连接后，请在智能体执行环境中使用所选模型测试连接。" : "Test the connection with your chosen model in the agent’s execution environment after connecting."}
           </p>
           {save.error && (
             <p role="alert" className="text-sm text-destructive">
               {save.error instanceof Error && save.error.name === "ZodError"
-                ? "Check the URL, API format, and authentication fields."
-                : describeError(save.error).body}
+                ? (zh ? "请检查网址、API 格式和身份验证字段。" : "Check the URL, API format, and authentication fields.")
+                : zh ? `保存连接失败：${describeError(save.error).body}` : describeError(save.error).body}
             </p>
           )}
           {accessDefaults}
@@ -468,7 +468,7 @@ export function AiProviderSetup({
               onClick={cancel}
               disabled={save.isPending}
             >
-              Back
+              {zh ? "返回" : "Back"}
             </Button>}
             <Button
               type="submit"
@@ -479,7 +479,7 @@ export function AiProviderSetup({
               }
             >
               {save.isPending
-                ? submitLabel ? "Saving…" : "Connecting…"
+                ? submitLabel ? (zh ? "正在保存…" : "Saving…") : (zh ? "正在连接…" : "Connecting…")
                 : reconnect
                   ? "Reconnect"
                   : submitLabel ?? "Connect"}

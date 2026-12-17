@@ -1,4 +1,5 @@
 import { preferredLoginEnvironmentId, environmentLoginRequiresAgent, environmentSupportsLoginPty } from "@paperclipai/shared";
+import { useOnboardingCopy } from "./onboarding/OnboardingCopyContext";
 import {
   normalizeSubmittedBrowserCode,
   validateSubmittedBrowserCode,
@@ -3572,6 +3573,7 @@ function SubmittedBrowserCodeLoginPanel({
   onRetryReady,
   onSessionChange,
 }: AdapterLoginPanelProps) {
+  const zh = useOnboardingCopy();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const onSessionChangeRef = useRef(onSessionChange);
   onSessionChangeRef.current = onSessionChange;
@@ -3973,7 +3975,7 @@ function SubmittedBrowserCodeLoginPanel({
     if (codeSubmittedRef.current) return;
     if (!isValidBrowserCode(normalizedCode)) {
       if (browserCode.trim().length > 0) {
-        setCodeValidationError(validateSubmittedBrowserCode(browserCode));
+        setCodeValidationError(validateSubmittedBrowserCode(browserCode, zh));
       }
       return;
     }
@@ -4077,12 +4079,12 @@ function SubmittedBrowserCodeLoginPanel({
     pastedRef.current = false;
     if (!canSubmit) {
       if (browserCode.trim().length > 0) {
-        setCodeValidationError(validateSubmittedBrowserCode(browserCode));
+        setCodeValidationError(validateSubmittedBrowserCode(browserCode, zh));
       }
       return;
     }
     handleSubmitRef.current();
-  }, [autoSubmit, canSubmit, browserCode]);
+  }, [autoSubmit, canSubmit, browserCode, zh]);
 
   // Report success upward once. The `stored` state is the only success state,
   // which is why this watches `isStored` and not the `authenticated` status the

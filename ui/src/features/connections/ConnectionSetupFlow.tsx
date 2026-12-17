@@ -28,6 +28,7 @@ import { findAggregatorApp } from "@paperclipai/shared/aggregator-app-catalog";
 import { useMemoryConnectorsEnabled } from "@/hooks/useMemoryConnectorsEnabled";
 import { useConnectorAvailability } from "@/hooks/useConnectorAvailability";
 import { AiConnectionCredentialStep } from "@/components/ai-connections/AiConnectionCredentialStep";
+import { useOnboardingCopy } from "@/components/onboarding/OnboardingCopyContext";
 import { ConnectionChoiceList } from "./ConnectionChoiceList";
 import { GenericMcpConnectStep } from "./GenericMcpConnectStep";
 import { ManualOAuthCodePanel, type ManualOAuthCodeCompletionProps } from "./ManualOAuthCodePanel";
@@ -4811,6 +4812,7 @@ export function AccessStepContent({
   onBack: () => void;
   onContinue: () => void;
 }) {
+  const zh = useOnboardingCopy();
   // "Only agents I choose" / "Just agents I pick" means agents this person may actually edit. When the server
   // has not told us, fall back to every live agent rather than an empty list —
   // an empty picker would read as "you have no agents".
@@ -4846,15 +4848,15 @@ export function AccessStepContent({
     ? "Connect GitHub as"
     : allowedGrantKinds.length === 1 && allowedGrantKinds[0] === "agent"
       ? "Who this connection acts as"
-      : "Which humans can use this credential?";
+      : zh ? "哪些人可以使用此凭据？" : "Which humans can use this credential?";
   const agentAccessHeading = grantKind === "agent"
     ? githubIdentity ? "Which agent owns this GitHub account?" : "Which agent uses this connection?"
     : githubIdentity && grantKind === "user"
       ? "Which agents may use your GitHub when you’re responsible?"
       : githubIdentity
         ? "Which agents may use the shared GitHub account?"
-        : "Which agents can use this connection?";
-  const agentAccessLabel = githubIdentity ? agentAccessHeading : "Which agents can use this connection?";
+        : zh ? "哪些智能体可以使用此连接？" : "Which agents can use this connection?";
+  const agentAccessLabel = githubIdentity ? agentAccessHeading : (zh ? "哪些智能体可以使用此连接？" : "Which agents can use this connection?");
 
   return (
     <div className={bare ? "" : "mx-auto max-w-2xl"}>
@@ -4882,10 +4884,10 @@ export function AccessStepContent({
                 <div>
                   <div className="text-sm font-medium text-foreground">
                     {allowedGrantKinds[0] === "user"
-                      ? githubIdentity ? "My GitHub account" : "Just me"
+                      ? githubIdentity ? "My GitHub account" : zh ? "仅我自己" : "Just me"
                       : allowedGrantKinds[0] === "agent"
                         ? "A dedicated account for an agent"
-                        : githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"}
+                        : githubIdentity ? "Shared organization GitHub account (advanced)" : zh ? "组织中的任何人" : "Any human in the organization"}
                   </div>
                   {githubIdentity ? (
                     <p className="mt-1 text-xs text-muted-foreground">
@@ -4900,7 +4902,7 @@ export function AccessStepContent({
               </div>
             ) : needsIdentityChoice ? (
               <RadioCardGroup
-                ariaLabel={githubIdentity ? identityHeading : "Which humans can use this credential?"}
+                ariaLabel={githubIdentity ? identityHeading : (zh ? "哪些人可以使用此凭据？" : "Which humans can use this credential?")}
                 className="mt-4 sm:grid-cols-2"
                 value={grantKind}
                 onValueChange={(next) => {
@@ -4914,7 +4916,7 @@ export function AccessStepContent({
                 options={[
                   {
                     value: "user",
-                    title: githubIdentity ? "My GitHub account" : "Just me",
+                    title: githubIdentity ? "My GitHub account" : zh ? "仅我自己" : "Just me",
                     description: githubIdentity
                       ? "Agents use it only for runs where you are the responsible person."
                       : undefined,
@@ -4930,19 +4932,19 @@ export function AccessStepContent({
                   },
                   {
                     value: "organization",
-                    title: githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization",
+                    title: githubIdentity ? "Shared organization GitHub account (advanced)" : zh ? "组织中的任何人" : "Any human in the organization",
                     description: githubIdentity
                       ? "Eligible agents use one shared credential, regardless of who starts the run."
                       : undefined,
                     icon: <UsersRound className="h-4 w-4" aria-hidden="true" />,
                     accessibleLabel: canCreateOrganizationGrant
-                      ? githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"
-                      : `${githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"}. Unavailable: ${capabilities?.organizationGrantReason ??
-                        "Only a connection manager can share this credential with the organization."}`,
+                      ? githubIdentity ? "Shared organization GitHub account (advanced)" : zh ? "组织中的任何人" : "Any human in the organization"
+                      : `${githubIdentity ? "Shared organization GitHub account (advanced)" : zh ? "组织中的任何人" : "Any human in the organization"}${zh ? "。不可用：" : ". Unavailable: "}${capabilities?.organizationGrantReason ??
+                        (zh ? "只有连接管理员可以与组织共享此凭据。" : "Only a connection manager can share this credential with the organization.")}`,
                     tooltip: canCreateOrganizationGrant
                       ? undefined
                       : capabilities?.organizationGrantReason ??
-                        "Only a connection manager can share this credential with the organization.",
+                        (zh ? "只有连接管理员可以与组织共享此凭据。" : "Only a connection manager can share this credential with the organization."),
                     disabled: !canCreateOrganizationGrant,
                   },
                 ].filter((option) => allowedGrantKinds.includes(option.value as ConnectionGrantKind))}
@@ -4950,7 +4952,7 @@ export function AccessStepContent({
             ) : (
               // A connection with no credential has no identity to choose, so
               // asking would be a meaningless decision.
-              <p className="mt-4 text-sm text-muted-foreground">No identity required</p>
+              <p className="mt-4 text-sm text-muted-foreground">{zh ? "无需身份验证" : "No identity required"}</p>
             )}
           </section>
 
@@ -4982,7 +4984,7 @@ export function AccessStepContent({
                 options={[
                   {
                     value: "specific",
-                    title: githubIdentity ? "Only agents I choose" : "Just agents I pick",
+                    title: githubIdentity ? "Only agents I choose" : zh ? "仅我选择的智能体" : "Just agents I pick",
                     description: githubIdentity
                       ? grantKind === "user"
                         ? "Only selected agents may use your GitHub when you’re responsible."
@@ -4992,7 +4994,7 @@ export function AccessStepContent({
                   },
                   {
                     value: "all",
-                    title: "Any agent",
+                    title: zh ? "任何智能体" : "Any agent",
                     description: githubIdentity
                       ? grantKind === "user"
                         ? "Every agent may use your GitHub when you’re responsible."
@@ -5000,13 +5002,13 @@ export function AccessStepContent({
                       : undefined,
                     icon: <BotGroupIcon />,
                     accessibleLabel: canSetCompanyInstall
-                      ? "Any agent"
-                      : `Any agent. Unavailable: ${capabilities?.companyInstallReason ??
-                        "Only someone who can configure this connection can choose this."}`,
+                      ? (zh ? "任何智能体" : "Any agent")
+                      : `${zh ? "任何智能体。不可用：" : "Any agent. Unavailable: "}${capabilities?.companyInstallReason ??
+                        (zh ? "只有能配置此连接的用户可以选择此项。" : "Only someone who can configure this connection can choose this.")}`,
                     tooltip: canSetCompanyInstall
                       ? undefined
                       : capabilities?.companyInstallReason ??
-                        "Only someone who can configure this connection can choose this.",
+                        (zh ? "只有能配置此连接的用户可以选择此项。" : "Only someone who can configure this connection can choose this."),
                     disabled: !canSetCompanyInstall,
                   },
                 ]}
@@ -5021,7 +5023,7 @@ export function AccessStepContent({
                     grantKind === "agent" && next.size > 1 ? new Set([[...next].at(-1)!]) : next,
                   )}
                   loading={agentsLoading}
-                  emptyMessage="You cannot edit any agents yet."
+                  emptyMessage={zh ? "目前没有可供你编辑的智能体。" : "You cannot edit any agents yet."}
                   showSelectionPreview={false}
                 />
               </div>
@@ -5065,7 +5067,13 @@ export function connectionDefaultSummarySentence(input: {
   installCount: number;
   lockedAgentId?: string | null;
   preserveAgentAccess?: boolean;
+  zh?: boolean;
 }): string {
+  if (input.zh) {
+    const identity = input.authKind === "none" ? "无需登录" : input.grantKind === "user" ? "以你的身份连接" : input.grantKind === "agent" ? "以专用智能体账户连接" : "为组织中所有人连接";
+    const reach = input.preserveAgentAccess ? "智能体访问权限保持不变" : input.lockedAgentId ? "仅请求此连接的智能体可用" : input.grantKind === "agent" ? (input.installCount === 1 ? "仅所选智能体可用" : "请选择使用此连接的智能体") : input.installChoice === "all" ? "所有智能体均可使用" : input.installCount === 0 ? "尚未选择智能体" : `所选的 ${input.installCount} 个智能体可用`;
+    return `${identity}，${reach}。`;
+  }
   const identity = input.authKind === "none"
     ? "No sign-in needed"
     : input.grantKind === "user"
@@ -5124,6 +5132,7 @@ export function ConnectionAccessDefaults({
   forceOpen?: boolean;
   disabled?: boolean;
 }) {
+  const zh = useOnboardingCopy();
   const [open, setOpen] = useState(false);
   const expanded = open || forceOpen;
   const { installChoice, installAgentIds } = accessProps;
@@ -5132,7 +5141,7 @@ export function ConnectionAccessDefaults({
     [flat, agents, installAgentIds, installChoice],
   );
   const editable = !disabled && !accessProps.lockedAgentId && !accessProps.preserveAgentAccess && accessProps.grantKind !== "agent";
-  const ownerLabel = accessProps.grantKind === "organization" ? "Organization" : "You";
+  const ownerLabel = accessProps.grantKind === "organization" ? (zh ? "组织" : "Organization") : (zh ? "你" : "You");
 
   return (
     <Collapsible open={expanded} onOpenChange={setOpen} className={flat ? "w-full" : "mt-6 rounded-lg border border-border bg-muted/30 px-4 py-3"}>
@@ -5144,18 +5153,18 @@ export function ConnectionAccessDefaults({
           className="ml-auto h-auto shrink-0 p-0 text-xs font-semibold underline underline-offset-2"
           disabled={disabled}
         >
-          {expanded && !forceOpen ? "Done" : "Change"}
+          {expanded && !forceOpen ? (zh ? "完成" : "Done") : (zh ? "更改" : "Change")}
         </Button></CollapsibleTrigger>
       </div>
-      {flat && <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Credential access">
+      {flat && <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={zh ? "凭据访问权限" : "Credential access"}>
         <span className={cn(agentIdentityChipClass, "h-7")}>
           {accessProps.grantKind === "organization" ? <UsersRound className="size-4" /> : <UserRound className="size-4" />}
           {ownerLabel}
         </span>
-        {installChoice === "all" && <span className={cn(agentIdentityChipClass, "h-7")}><Bot className="size-4" />Any agent</span>}
+        {installChoice === "all" && <span className={cn(agentIdentityChipClass, "h-7")}><Bot className="size-4" />{zh ? "任何智能体" : "Any agent"}</span>}
         {selected.map(agent => <span key={agent.id} className={cn(agentIdentityChipClass, "h-7")}>
           <AgentIdentityChipContent agent={agent} />
-          {editable && <button type="button" aria-label={`Remove ${agent.name}`} className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground" onClick={() => {
+          {editable && <button type="button" aria-label={zh ? `移除 ${agent.name}` : `Remove ${agent.name}`} className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground" onClick={() => {
             const next = new Set(installAgentIds);
             next.delete(agent.id);
             accessProps.setInstallAgentIds(next);

@@ -60,7 +60,7 @@ test.describe("Onboarding wizard", () => {
     // The wizard may open on a launcher card or directly on the capsule
     // wizard; the front door (step 0) requires a click into the create path.
     const startBtn = page.getByRole("button", {
-      name: /Start Onboarding|New Organization|Add Agent/,
+      name: /开始引导|新建组织|添加智能体/,
     });
     if (await startBtn.count()) {
       await startBtn.first().click();
@@ -72,15 +72,18 @@ test.describe("Onboarding wizard", () => {
 
     // Step 1 — Name your organization.
     await expect(
-      page.getByRole("heading", { name: "What is the name of your organization?" }),
+      page.getByRole("heading", { name: "你的组织叫什么名字？" }),
     ).toBeVisible({ timeout: 15_000 });
-    const organizationName = page.getByRole("textbox", { name: "Name", exact: true });
+    const organizationName = page.getByRole("textbox", { name: "名称", exact: true });
+    await expect(page.getByRole("button", { name: "继续", exact: true })).toBeDisabled();
+    await organizationName.fill("   ");
+    await expect(page.getByRole("button", { name: "继续", exact: true })).toBeDisabled();
     await organizationName.fill(COMPANY_NAME);
     delayCompanyListRefetch = true;
     const firstSetupResponse = page.waitForResponse(response =>
       response.request().method() === "POST" && /^\/api\/companies\/[^/]+\/agents$/.test(new URL(response.url()).pathname),
       { timeout: 30_000 });
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("button", { name: /^继续/ }).click();
 
     // Step 1's "Next" now creates the company and goes straight to the agent.
     // The mission step used to sit between them and do the creating; onboarding
@@ -99,13 +102,13 @@ test.describe("Onboarding wizard", () => {
     );
     expect(company, `company ${COMPANY_NAME} should exist`).toBeTruthy();
 
-    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByRole("button", { name: "返回", exact: true }).click();
     await expect(organizationName).toHaveValue(COMPANY_NAME);
     await organizationName.fill("");
     await expect(organizationName).toHaveValue("");
-    await expect(page.getByPlaceholder("e.g. Acme Co., Marketing department, Bob's team")
+    await expect(page.getByPlaceholder("例如：示例公司、市场部、小明的团队")
       .and(page.locator(":placeholder-shown"))).toBeVisible();
-    const continueButton = page.getByRole("button", { name: "Continue", exact: true });
+    const continueButton = page.getByRole("button", { name: "继续", exact: true });
     await expect(continueButton).toBeDisabled();
     await organizationName.fill(COMPANY_NAME);
     await continueButton.click();
@@ -129,8 +132,10 @@ test.describe("Onboarding wizard", () => {
 
     const firstSetup = await (await firstSetupResponse).json();
     expect(firstSetup).toMatchObject({ companyId: company.id, pauseReason: "setup", metadata: { setupAdapterPending: true } });
+    await page.locator("#onboarding-agent-name").fill("");
+    await expect(page.getByRole("button", { name: "下一步", exact: true })).toBeDisabled();
     await page.locator("#onboarding-agent-name").fill("Ada");
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "下一步", exact: true }).click();
     await expect.poll(async () => (await (await page.request.get(`/api/agents/${firstSetup.id}?companyId=${company.id}`)).json()).name)
       .toBe("Ada");
     await expect(page.getByRole("radio").first()).toBeVisible();
@@ -184,11 +189,11 @@ test.describe("Onboarding wizard", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.clock.install();
     await page.goto("/onboarding");
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(`E2E-Picker-${Date.now()}`);
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("textbox", { name: "名称", exact: true }).fill(`E2E-Picker-${Date.now()}`);
+    await page.getByRole("button", { name: /^继续/ }).click();
     await page.locator("#onboarding-agent-name").fill("Ada");
     await page.locator("#onboarding-agent-name").press("Enter");
-    const group = page.getByRole("radiogroup", { name: "Model source" });
+    const group = page.getByRole("radiogroup", { name: "模型来源" });
     await expect(group.getByRole("radio")).toHaveCount(1);
     const source = group.getByRole("radio", { name: /Claude/ });
     await source.focus();
@@ -378,7 +383,7 @@ test.describe("Onboarding wizard", () => {
     await page.goto("/onboarding");
 
     const startBtn = page.getByRole("button", {
-      name: /Start Onboarding|New Organization|Add Agent/,
+      name: /开始引导|新建组织|添加智能体/,
     });
     if (await startBtn.count()) {
       await startBtn.first().click();
@@ -389,14 +394,14 @@ test.describe("Onboarding wizard", () => {
     }
 
     await expect(
-      page.getByRole("heading", { name: "What is the name of your organization?" }),
+      page.getByRole("heading", { name: "你的组织叫什么名字？" }),
     ).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${COMPANY_NAME}-auth-signal`);
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("textbox", { name: "名称", exact: true }).fill(`${COMPANY_NAME}-auth-signal`);
+    await page.getByRole("button", { name: /^继续/ }).click();
 
     await page.waitForSelector("#onboarding-agent-name", { timeout: 30_000 });
     await page.locator("#onboarding-agent-name").fill("Ada");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
 
     // Step 4 (Connect a model). By role rather than by label, because which
     // adapters the row offers depends on the registry this environment reports.
@@ -405,9 +410,9 @@ test.describe("Onboarding wizard", () => {
 
     // Nothing before the row is answered: the card is the answer to the tile,
     // and the button has nothing to do until there is a source to do it with.
-    const cardInstruction = page.getByText("Return to this window and enter the authorization code.");
+    const cardInstruction = page.getByText("返回此窗口并输入授权代码。");
     await expect(cardInstruction).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "下一步", exact: true })).toBeDisabled();
 
     // Answering the row is what starts the sign-in — this is the ordering the
     // step exists to enforce, since a hire here would file an agent with no
@@ -416,7 +421,7 @@ test.describe("Onboarding wizard", () => {
     await source.click();
 
     await expect(cardInstruction).toBeVisible({ timeout: 30_000 });
-    const signInButton = page.getByRole("link", { name: "Sign in", exact: true });
+    const signInButton = page.getByRole("link", { name: "登录", exact: true });
     await expect(signInButton).toBeVisible({ timeout: 15_000 });
     await expect(signInButton).toBeEnabled();
     await expect.poll(() => persistedAgentStatus).toBe(200);
@@ -424,7 +429,7 @@ test.describe("Onboarding wizard", () => {
     expect(persisted.ok()).toBe(true);
     expect(await persisted.json()).toMatchObject({ id: persistedAgentId, name: "Ada", defaultEnvironmentId: null });
     await expect(
-      page.getByRole("button", { name: "Next", exact: true }),
+      page.getByRole("button", { name: "下一步", exact: true }),
     ).toBeDisabled({ timeout: 15_000 });
     // No "Use saved login" here: the hire step applies a stored login itself.
     await expect(page.getByRole("button", { name: "Use saved login" })).toHaveCount(0);
@@ -435,7 +440,7 @@ test.describe("Onboarding wizard", () => {
       cancellations++;
       await route.fulfill({ status: 204 });
     });
-    const back = page.getByRole("button", { name: "Back", exact: true });
+    const back = page.getByRole("button", { name: "返回", exact: true });
     await back.click();
     await expect(source).toHaveAttribute("aria-checked", "false");
     await expect.poll(() => cancellations).toBe(1);
@@ -466,7 +471,7 @@ test.describe("Onboarding wizard", () => {
     await expect(source).toHaveAttribute("aria-checked", "false");
     await expect.poll(() => cancellations).toBe(2);
     await expect(cardInstruction).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "下一步", exact: true })).toBeDisabled();
     expect(hireCalled).toBe(false);
 
     expect(pageErrors, pageErrors.join("\n")).toHaveLength(0);

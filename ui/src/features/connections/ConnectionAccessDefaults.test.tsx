@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 import { ConnectionAccessDefaults } from "./ConnectionSetupFlow";
+import { OnboardingCopyContext } from "@/components/onboarding/OnboardingCopyContext";
 
 const agents = ["Alpha", "Beta", "Gamma"].map(name => ({ id: name, name }));
 const host = document.createElement("div");
@@ -58,4 +59,14 @@ it("disables adding and hides removal when editing is disabled", () => {
   render(true);
   expect(host.querySelector('[aria-label="Add agent"]')).toBeNull();
   expect(host.querySelector('[aria-label="Remove Alpha"]')).toBeNull();
+});
+
+it("uses Chinese access controls during onboarding without changing the agent name", () => {
+  document.body.append(host);
+  root = createRoot(host);
+  flushSync(() => root.render(<OnboardingCopyContext.Provider value><Access /></OnboardingCopyContext.Provider>));
+  expect(host.textContent).toContain("Alpha");
+  click("更改");
+  expect(host.textContent).toContain("哪些人可以使用此凭据？");
+  expect(host.textContent).toContain("哪些智能体可以使用此连接？");
 });

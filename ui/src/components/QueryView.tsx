@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConnectivity, useConnectivityStore, type ConnectivityStatus } from "@/lib/connectivity";
 import { cn } from "@/lib/utils";
+import { useOnboardingCopy } from "@/components/onboarding/OnboardingCopyContext";
 
 export type QueryViewKind = "loading" | "ready" | "stale" | "reconnecting" | "error";
 
@@ -138,8 +139,11 @@ const NOT_RETRYABLE: ReadonlySet<ErrorKind> = new Set(["auth", "forbidden", "not
  * from `describeError` and a Retry button. Never renders a raw error code.
  */
 export function QueryErrorState({ error, size = "panel", action, onRetry, retrying = false, className }: QueryErrorStateProps) {
+  const zh = useOnboardingCopy();
   const kind = classifyError(error);
   const { title, body } = describeError(error, { action });
+  const displayedTitle = zh ? "加载失败" : title;
+  const displayedBody = zh ? `无法加载：${body}` : body;
   const retryButton = onRetry && !NOT_RETRYABLE.has(kind) ? (
     <Button
       type="button"
@@ -149,14 +153,14 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       disabled={retrying}
     >
       <RefreshCcw aria-hidden="true" className={cn(retrying && "animate-spin")} />
-      {retrying ? "Retrying…" : "Retry"}
+      {retrying ? (zh ? "正在重试…" : "Retrying…") : (zh ? "重试" : "Retry")}
     </Button>
   ) : null;
 
   if (size === "inline") {
     return (
       <span role="alert" data-query-view="error" className={cn("inline-flex flex-wrap items-center gap-2 text-sm text-muted-foreground", className)}>
-        <span>{body}</span>
+        <span>{displayedBody}</span>
         {retryButton}
       </span>
     );
@@ -167,8 +171,8 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       <div role="alert" data-query-view="error" className={cn("mx-auto flex max-w-md flex-col items-center gap-3 py-16 text-center", className)}>
         <AlertTriangle aria-hidden="true" className="size-6 text-muted-foreground" />
         <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">{title}</p>
-          <p className="text-sm text-muted-foreground">{body}</p>
+          <p className="text-sm font-medium text-foreground">{displayedTitle}</p>
+          <p className="text-sm text-muted-foreground">{displayedBody}</p>
         </div>
         {retryButton}
       </div>
@@ -184,8 +188,8 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="space-y-0.5">
-          <p className="font-medium text-foreground">{title}</p>
-          <p className="text-muted-foreground">{body}</p>
+          <p className="font-medium text-foreground">{displayedTitle}</p>
+          <p className="text-muted-foreground">{displayedBody}</p>
         </div>
         {retryButton ? <div>{retryButton}</div> : null}
       </div>

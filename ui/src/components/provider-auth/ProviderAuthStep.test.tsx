@@ -4,6 +4,8 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProviderAuthStep } from "./ProviderAuthStep";
+import { OnboardingCopyContext } from "../onboarding/OnboardingCopyContext";
+import { ApiError } from "@/api/client";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -392,6 +394,24 @@ describe("ProviderAuthStep agent computer login", () => {
 });
 
 describe("ProviderAuthStep mode switching, smart default, and saved credentials", () => {
+  it("translates Paperclip verification errors and preserves unknown provider details during onboarding", async () => {
+    mocks.createConnection
+      .mockRejectedValueOnce(new ApiError("The provider rejected this API key.", 422, { error: "The provider rejected this API key.", details: { code: "ai_connection_api_key_rejected" } }))
+      .mockRejectedValueOnce(new Error("Provider detail 原样"));
+    const client = makeClient();
+    flushSync(() => root.render(<QueryClientProvider client={client}><OnboardingCopyContext.Provider value>
+      <ProviderAuthStep companyId="company-1" adapterType="claude_local" environmentId="sandbox-1" canLogin={false} initialMethod="api" onConnected={() => {}} />
+    </OnboardingCopyContext.Provider></QueryClientProvider>));
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="API 密钥"]')!;
+    flushSync(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "sk-ant-api03-test-key");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    flushSync(() => buttonByText("连接")!.click());
+    await vi.waitFor(() => expect(host.textContent).toContain("提供商拒绝了此 API 密钥。"));
+    flushSync(() => buttonByText("连接")!.click());
+    await vi.waitFor(() => expect(host.textContent).toContain("Provider detail 原样"));
+  });
   it("hides saved credentials when allowSavedCredentials is false (Onboarding)", () => {
     mocks.savedKeys.options = [{ id: "k1", label: "Saved Claude key", binding: { type: "user_secret_ref" } }];
     mocks.savedKeys.subscriptions = [{ id: "s1", label: "Saved Claude sub" }];

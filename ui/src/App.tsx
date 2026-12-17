@@ -5,7 +5,6 @@ import { lazy, Suspense, useContext, useEffect, type ReactNode } from "react";
 import type { ToolConnectionCredentialSource } from "@paperclipai/shared";
 import { Navigate, Outlet, Route, Routes, useActiveCompanyPrefix, useLocation, useParams } from "@/lib/router";
 import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/i18n";
 import { Layout } from "./components/Layout";
 import { ConferenceRoomChatGate } from "./components/ConferenceRoomChatGate";
 import { ResponsibilitiesGate } from "./components/ResponsibilitiesGate";
@@ -609,7 +608,6 @@ function legacyToolsRedirectTarget(tab?: string) {
 export function OnboardingRoutePage() {
   const { companies } = useCompany();
   const { openOnboarding } = useDialogActions();
-  const { t } = useTranslation();
   const cloudInstance = useCloudInstance();
   const createStackUrl = cloudStackCreateUrl(cloudInstance?.cloudBaseUrl ?? null);
   const { onboardingOpen, onboardingRouteDismissed } = useDialogState();
@@ -627,15 +625,15 @@ export function OnboardingRoutePage() {
   }
 
   const title = matchedCompany
-    ? `Add another agent to ${matchedCompany.name}`
+    ? `为 ${matchedCompany.name} 添加智能体`
     : companies.length > 0
-      ? "Create another organization"
-      : "Create your first organization";
+      ? "创建另一个组织"
+      : "创建第一个组织";
   const description = matchedCompany
-    ? "Run onboarding again to add an agent and a starter task for this organization."
+    ? "再次运行引导，为此组织添加智能体和初始任务。"
     : companies.length > 0
-      ? "Run onboarding again to create another organization and seed its first agent."
-      : "Get started by creating an organization and your first agent.";
+      ? "再次运行引导，创建另一个组织及其第一个智能体。"
+      : "创建组织和第一个智能体，开始使用。";
 
   return (
     <div className="mx-auto max-w-xl py-10">
@@ -649,10 +647,7 @@ export function OnboardingRoutePage() {
               say why instead of rendering an inert control. */}
           {!matchedCompany && cloudInstance && !createStackUrl ? (
             <p className="text-sm text-muted-foreground">
-              {t("app.cloudCreateUnavailable", {
-                defaultValue:
-                  "Organizations are created in Paperclip Cloud. This instance can't reach it right now — try again from your Cloud portfolio.",
-              })}
+              组织在 Paperclip Cloud 中创建。此实例目前无法连接，请从 Cloud 组织列表重试。
             </p>
           ) : (
             <Button
@@ -673,7 +668,7 @@ export function OnboardingRoutePage() {
                     : openOnboarding()
               }
             >
-              {matchedCompany ? "Add Agent" : "Start Onboarding"}
+              {matchedCompany ? "添加智能体" : "开始引导"}
             </Button>
           )}
         </div>
@@ -762,7 +757,6 @@ function UnprefixedBoardRedirect() {
 
 function NoCompaniesStartPage() {
   const { openOnboarding } = useDialogActions();
-  const { t } = useTranslation();
   // A managed stack with no visible companies is a loading or error state, not
   // an invitation to create one in-app — creation lives on Cloud (403 floor).
   const cloudInstance = useCloudInstance();
@@ -772,20 +766,17 @@ function NoCompaniesStartPage() {
     <div className="mx-auto max-w-xl py-10">
       <div className="rounded-lg border border-border bg-card p-6">
         <h1 className="text-xl font-semibold">
-          {t("app.noCompanies.title", { defaultValue: "Create your first organization" })}
+          创建第一个组织
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {t("app.noCompanies.description", { defaultValue: "Get started by creating an organization." })}
+          创建组织，开始使用。
         </p>
         <div className="mt-4">
           {/* Same as the onboarding route: no Cloud origin means nowhere to
               send the click, and in-app creation is a 403 floor here. */}
           {cloudInstance && !createStackUrl ? (
             <p className="text-sm text-muted-foreground">
-              {t("app.cloudCreateUnavailable", {
-                defaultValue:
-                  "Organizations are created in Paperclip Cloud. This instance can't reach it right now — try again from your Cloud portfolio.",
-              })}
+              组织在 Paperclip Cloud 中创建。此实例目前无法连接，请从 Cloud 组织列表重试。
             </p>
           ) : (
             <Button
@@ -795,7 +786,7 @@ function NoCompaniesStartPage() {
                   : openOnboarding()
               }
             >
-              {t("app.noCompanies.newCompany", { defaultValue: "New Organization" })}
+              新建组织
             </Button>
           )}
         </div>
