@@ -153,15 +153,25 @@ const boardIssueStatuses = [...ISSUE_STATUSES, "monitoring"] as const;
 const EMPTY_ISSUE_LIST: Issue[] = [];
 const EMPTY_EXECUTION_WORKSPACES: import("@paperclipai/shared").ExecutionWorkspaceSummary[] = [];
 const issueStatusLabels: Record<IssueDisplayStatus, string> = {
-  backlog: "Backlog",
-  todo: "Todo",
-  in_progress: "In progress",
-  monitoring: "Monitoring",
-  in_review: "In review",
-  done: "Done",
-  blocked: "Blocked",
-  cancelled: "Cancelled",
+  backlog: "待办",
+  todo: "待处理",
+  in_progress: "进行中",
+  monitoring: "监控中",
+  in_review: "审核中",
+  done: "已完成",
+  blocked: "已阻塞",
+  cancelled: "已取消",
 };
+const issueFilterDisplayLabels: Record<string, string> = {
+  ...issueStatusLabels,
+  critical: "紧急",
+  high: "高",
+  medium: "中",
+  low: "低",
+};
+function localizedIssueFilterLabel(value: string): string {
+  return issueFilterDisplayLabels[value] ?? issueFilterLabel(value);
+}
 const progressSegmentClasses: Record<IssueDisplayStatus, string> = {
   backlog: "bg-muted-foreground/40",
   todo: "bg-blue-500",
@@ -324,7 +334,7 @@ export function issueAgeBucket(date: Date | string, now: number = Date.now()): 0
 }
 
 export function issueAgeSeparatorLabel(bucket: 1 | 2): string {
-  return bucket === 1 ? "Older than a day" : "Older than a week";
+  return bucket === 1 ? "超过一天" : "超过一周";
 }
 
 export function issueAgeBucketsCrossed(
@@ -597,9 +607,9 @@ function IssueSearchInput({
             e.currentTarget.blur();
           }
         }}
-        placeholder="Search tasks..."
+        placeholder="搜索任务..."
         className="pl-7 text-xs sm:text-sm"
-        aria-label="Search tasks"
+        aria-label="搜索任务"
         data-page-search-target="true"
       />
     </div>
@@ -695,7 +705,7 @@ function SubIssueProgressSummaryStrip({
           {target && targetIssue ? (
             <>
               <div className="text-xs font-medium text-muted-foreground">
-                {target.kind === "next" ? "Next up" : "Waiting on blockers"}
+                {target.kind === "next" ? "下一项" : "等待阻塞项"}
               </div>
               <Link
                 to={createIssueDetailPath(targetPathId)}
@@ -710,11 +720,11 @@ function SubIssueProgressSummaryStrip({
               </Link>
             </>
           ) : summary.totalCount === 0 ? (
-            <div className="text-sm font-medium text-foreground">No active sub-tasks</div>
+            <div className="text-sm font-medium text-foreground">没有进行中的子任务</div>
           ) : summary.doneCount === summary.totalCount ? (
-            <div className="text-sm font-medium text-foreground">All sub-tasks done</div>
+            <div className="text-sm font-medium text-foreground">所有子任务均已完成</div>
           ) : (
-            <div className="text-sm font-medium text-foreground">No actionable sub-tasks</div>
+            <div className="text-sm font-medium text-foreground">没有可处理的子任务</div>
           )}
         </div>
       </div>
@@ -1431,13 +1441,13 @@ function StreamlinedIssuesList({
       const groups = groupBy(filtered, (i) => i.displayStatus ?? i.status);
       return issueStatusOrder
         .filter((s) => groups[s]?.length)
-        .map((s) => ({ key: s, label: issueFilterLabel(s), items: groups[s]! }));
+        .map((s) => ({ key: s, label: localizedIssueFilterLabel(s), items: groups[s]! }));
     }
     if (viewState.groupBy === "priority") {
       const groups = groupBy(filtered, (i) => i.priority);
       return issuePriorityOrder
         .filter((p) => groups[p]?.length)
-        .map((p) => ({ key: p, label: issueFilterLabel(p), items: groups[p]! }));
+        .map((p) => ({ key: p, label: localizedIssueFilterLabel(p), items: groups[p]! }));
     }
     if (viewState.groupBy === "workspace") {
       const groups = groupBy(
@@ -1873,7 +1883,7 @@ function StreamlinedIssuesList({
   ]);
 
   const createActionLabel = createIssueLabel ? `Create ${createIssueLabel}` : "Create Task";
-  const createButtonLabel = createIssueLabel ? `New ${createIssueLabel}` : "New Task";
+  const createButtonLabel = createIssueLabel ? `New ${createIssueLabel}` : "新建任务";
   const openCreateIssueDialog = useCallback((group?: { key: string; items: Issue[] }) => {
     openNewIssue(newIssueDefaults(group));
   }, [newIssueDefaults, openNewIssue]);
@@ -2185,7 +2195,7 @@ function StreamlinedIssuesList({
 
       {collectionLoading && !externalObjectFilterError && <PageSkeleton variant="issues-list" collectionHeading={viewState.groupBy !== "none" ? "group"
         : viewState.showDateGroupSeparators && issueDateSeparatorField(viewState) && rowPresentation === "task" ? "date" : null} />}
-      {error ? <QueryErrorState error={error} action="load tasks" onRetry={onRetry} retrying={retrying} /> : null}
+      {error ? <QueryErrorState error={error} action="加载任务" onRetry={onRetry} retrying={retrying} /> : null}
       {externalObjectFilterError && (
         <div role="alert" className="flex items-center gap-2 text-sm text-destructive">
           <p>Unable to filter tasks by external status: {describeError(externalObjectFilterError).body}</p>
@@ -2206,7 +2216,7 @@ function StreamlinedIssuesList({
       {!collectionLoading && !error && !externalObjectFilterError && visibleListRowCount === 0 && viewState.viewMode === "list" && (
         <EmptyState
           icon={CircleDot}
-          message="No tasks match the current filters or search."
+          message="没有任务符合当前筛选条件或搜索内容。"
           action={createActionLabel}
           onAction={() => openCreateIssueDialog()}
         />
@@ -2410,11 +2420,11 @@ function StreamlinedIssuesList({
                               </span>
                             ) : null}
                             {issueBadge ? (
-                              issueBadge === "Paused" ? (
+                              issueBadge === "已暂停" ? (
                                 <Badge variant="ghost"
                                   className={cn("ml-1.5 px-1.5 text-(length:--text-nano)", statusBadge.paused)}
-                                  aria-label="Paused"
-                                  title="Paused"
+                                  aria-label="已暂停"
+                                  title="已暂停"
                                 >
                                   <CircleSlash2 className="h-3 w-3" />
                                   Paused
@@ -2444,7 +2454,7 @@ function StreamlinedIssuesList({
                               type="button"
                               data-slot="icon-button"
                               className="inline-flex h-4 w-4 shrink-0 items-center justify-center"
-                              aria-label={isExpanded ? "Collapse sub-tasks" : "Expand sub-tasks"}
+                              aria-label={isExpanded ? "折叠子任务" : "展开子任务"}
                               onClick={toggleCollapse}
                             >
                               <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", isExpanded && "rotate-90")} />
