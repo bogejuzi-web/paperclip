@@ -24,6 +24,7 @@ export type FooterPrimaryIcon = "arrow" | "spinner" | "none";
 export function FooterNav({
   compact = false,
   onBack,
+  backLabel = "Back",
   primaryLabel,
   primaryDisabled,
   loading,
@@ -33,6 +34,7 @@ export function FooterNav({
 }: {
   compact?: boolean;
   onBack?: () => void;
+  backLabel?: string;
   primaryLabel: string;
   primaryDisabled?: boolean;
   loading?: boolean;
@@ -68,7 +70,7 @@ export function FooterNav({
           disabled={loading}
         >
           <ArrowLeft className="mr-1 size-3.5" />
-          Back
+          {backLabel}
         </Button>
       ) : (
         <span />

@@ -34,13 +34,13 @@ export function normalizeSubmittedBrowserCode(raw: string): string {
  * Returns a user-facing inline validation error when a non-empty pasted or
  * submitted browser code cannot be sent to the login runner, or null if valid.
  */
-export function validateSubmittedBrowserCode(raw: string): string | null {
+export function validateSubmittedBrowserCode(raw: string, zh = false): string | null {
   const normalized = normalizeSubmittedBrowserCode(raw);
   if (!normalized) {
-    return "Paste the authorization code from your sign-in window, then try again.";
+    return zh ? "请粘贴登录窗口中的授权代码，然后重试。" : "Paste the authorization code from your sign-in window, then try again.";
   }
   if (!isValidBrowserCode(normalized)) {
-    return "That doesn’t look like an authorization code. Copy the code shown after signing in and paste it here.";
+    return zh ? "这似乎不是授权代码。请复制登录后显示的代码并粘贴到此处。" : "That doesn’t look like an authorization code. Copy the code shown after signing in and paste it here.";
   }
   return null;
 }
@@ -91,32 +91,32 @@ export interface ProviderApiKeysHelp {
   hint: string;
 }
 
-export function providerApiKeysHelp(adapterType: string): ProviderApiKeysHelp | null {
+export function providerApiKeysHelp(adapterType: string, zh = false): ProviderApiKeysHelp | null {
   switch (adapterType) {
     case "codex_local":
       return {
         url: "https://platform.openai.com/api-keys",
         label: "OpenAI API keys",
-        hint: "Check that you copied the full sk-… key, that it hasn’t been revoked, and that project keys have models access.",
+        hint: zh ? "请检查是否复制了完整的 sk-… 密钥、密钥是否已被撤销，以及项目密钥是否有权访问模型。" : "Check that you copied the full sk-… key, that it hasn’t been revoked, and that project keys have models access.",
       };
     case "claude_local":
       return {
         url: "https://console.anthropic.com/settings/keys",
         label: "Anthropic API keys",
-        hint: "Check that you copied the full sk-ant-… key and that it hasn’t been revoked.",
+        hint: zh ? "请检查是否复制了完整的 sk-ant-… 密钥，以及密钥是否已被撤销。" : "Check that you copied the full sk-ant-… key and that it hasn’t been revoked.",
       };
     case "grok_local":
       return {
         url: "https://console.x.ai",
         label: "xAI API keys",
-        hint: "Check that you copied the full xai-… key and that it hasn’t been revoked.",
+        hint: zh ? "请检查是否复制了完整的 xai-… 密钥，以及密钥是否已被撤销。" : "Check that you copied the full xai-… key and that it hasn’t been revoked.",
       };
     case "gemini_local":
     case "antigravity_runtime":
       return {
         url: "https://aistudio.google.com/apikey",
         label: "Google AI Studio API keys",
-        hint: "Check that you copied the full API key and that it is active.",
+        hint: zh ? "请检查是否复制了完整的 API 密钥，以及密钥是否有效。" : "Check that you copied the full API key and that it is active.",
       };
     default:
       return null;

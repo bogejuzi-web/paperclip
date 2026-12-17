@@ -1,4 +1,5 @@
 import { OnboardingCardField } from "../AdapterLoginChrome";
+import { useOnboardingCopy } from "../onboarding/OnboardingCopyContext";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import {
   detectMismatchedApiKeyProvider,
@@ -18,7 +19,7 @@ export function ProviderApiKeyField({
   value,
   describedBy,
   description,
-  placeholder = "Enter API key here",
+  placeholder,
   rejected = false,
   disabled = false,
   autoFocus = true,
@@ -40,28 +41,22 @@ export function ProviderApiKeyField({
   onSwitchProvider?: (targetAdapterType: ProviderAuthAdapterType) => void;
   availableAdapterTypes?: ReadonlySet<string>;
 }) {
+  const zh = useOnboardingCopy();
   const mismatchedProvider = detectMismatchedApiKeyProvider(value, adapterType);
   const canSwitch = Boolean(
     mismatchedProvider &&
       onSwitchProvider &&
       (!availableAdapterTypes || availableAdapterTypes.has(mismatchedProvider.targetAdapterType)),
   );
-  const apiKeysHelp = rejected ? providerApiKeysHelp(adapterType) : null;
-  const article =
-    mismatchedProvider?.detectedLabel === "Anthropic" ||
-    mismatchedProvider?.detectedLabel === "OpenAI" ||
-    mismatchedProvider?.detectedLabel === "xAI" ||
-    mismatchedProvider?.detectedLabel === "Antigravity"
-      ? "an"
-      : "a";
-
+  const apiKeysHelp = rejected ? providerApiKeysHelp(adapterType, zh) : null;
+  const article = mismatchedProvider && ["Anthropic", "OpenAI", "xAI", "Antigravity"].includes(mismatchedProvider.detectedLabel) ? "an" : "a";
   return (
     <div className="flex flex-col gap-2">
       <OnboardingCardField
-        label="API key"
+        label={zh ? "API 密钥" : "API key"}
         describedBy={describedBy}
         description={description}
-        placeholder={placeholder}
+        placeholder={placeholder ?? (zh ? "在此输入 API 密钥" : "Enter API key here")}
         className={cn(ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS)}
         masked
         autoFocus={autoFocus}
@@ -73,9 +68,9 @@ export function ProviderApiKeyField({
       {mismatchedProvider && (
         <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 text-xs text-muted-foreground">
           <span>
-            That looks like {article} {mismatchedProvider.detectedLabel} API key.
+            {zh ? `这似乎是 ${mismatchedProvider.detectedLabel} 的 API 密钥。` : `That looks like ${article} ${mismatchedProvider.detectedLabel} API key.`}
             {availableAdapterTypes && !availableAdapterTypes.has(mismatchedProvider.targetAdapterType)
-              ? ` ${mismatchedProvider.detectedLabel} is not available on this instance.`
+              ? (zh ? ` 此实例无法使用 ${mismatchedProvider.detectedLabel}。` : ` ${mismatchedProvider.detectedLabel} is not available on this instance.`)
               : null}
           </span>
           {canSwitch && (
@@ -85,7 +80,7 @@ export function ProviderApiKeyField({
               className="font-medium text-foreground underline underline-offset-2"
               onClick={() => onSwitchProvider!(mismatchedProvider.targetAdapterType)}
             >
-              Switch to {mismatchedProvider.detectedLabel}
+              {zh ? `切换到 ${mismatchedProvider.detectedLabel}` : `Switch to ${mismatchedProvider.detectedLabel}`}
             </button>
           )}
         </p>
@@ -99,7 +94,7 @@ export function ProviderApiKeyField({
             rel="noreferrer noopener"
             className="font-medium text-foreground underline underline-offset-2"
           >
-            Open {apiKeysHelp.label}
+            {zh ? "打开" : "Open"} {apiKeysHelp.label}
           </a>
         </p>
       )}

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useOnboardingCopy } from "@/components/onboarding/OnboardingCopyContext";
 
 export interface AgentMultiSelectOption extends AvatarAgent {
   id: string;
@@ -36,6 +37,7 @@ export function AgentSelect({
   addChip?: boolean;
   id?: string;
 }) {
+  const zh = useOnboardingCopy();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const selectedAgent = agents.find((agent) => agent.id === value);
@@ -63,8 +65,8 @@ export function AgentSelect({
           variant="outline"
           size="sm"
           className={cn("w-full justify-between", triggerClassName)}
-          aria-label={addChip ? "Add agent" : undefined}
-          title={addChip ? "Add agent" : undefined}
+          aria-label={addChip ? (zh ? "添加智能体" : "Add agent") : undefined}
+          title={addChip ? (zh ? "添加智能体" : "Add agent") : undefined}
           disabled={disabled}
         >
           {addChip ? <Plus className="size-3.5" aria-hidden /> : <>
@@ -81,7 +83,7 @@ export function AgentSelect({
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter agents"
+            placeholder={zh ? "筛选智能体" : "Filter agents"}
             className="h-8"
             autoFocus
           />
@@ -95,7 +97,7 @@ export function AgentSelect({
                 key={agent.id}
                 type="button"
                 className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-accent/30"
-                aria-label={`Select ${agent.name}`}
+                aria-label={zh ? `选择 ${agent.name}` : `Select ${agent.name}`}
                 onClick={() => {
                   onChange(agent.id);
                   setFilter("");
@@ -110,7 +112,7 @@ export function AgentSelect({
               </button>
             ))}
             {filteredAgents.length === 0 ? (
-              <div className="px-3 py-4 text-sm text-muted-foreground">No matches.</div>
+              <div className="px-3 py-4 text-sm text-muted-foreground">{zh ? "没有匹配项。" : "No matches."}</div>
             ) : null}
           </div>
         )}
@@ -164,6 +166,7 @@ export function AgentMultiSelect({
   showSelectionPreview?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const zh = useOnboardingCopy();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const [draftAgentIds, setDraftAgentIds] = useState<Set<string>>(new Set(selectedAgentIds));
@@ -220,8 +223,8 @@ export function AgentMultiSelect({
               {triggerIcon}
               <span className="truncate">
                 {triggerLabel ?? (selectedCount === 0
-                  ? "Select agents"
-                  : `${selectedCount} ${selectedCount === 1 ? "agent" : "agents"} selected`)}
+                  ? (zh ? "选择智能体" : "Select agents")
+                  : (zh ? `已选择 ${selectedCount} 个智能体` : `${selectedCount} ${selectedCount === 1 ? "agent" : "agents"} selected`))}
               </span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -232,7 +235,7 @@ export function AgentMultiSelect({
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter agents"
+            placeholder={zh ? "筛选智能体" : "Filter agents"}
             className="h-8"
             autoFocus
           />
@@ -261,7 +264,7 @@ export function AgentMultiSelect({
                   <Checkbox
                     checked={workingAgentIds.has(agent.id)}
                     disabled={optionDisabled}
-                    aria-label={`Allow ${agent.name}`}
+                    aria-label={zh ? `允许 ${agent.name}` : `Allow ${agent.name}`}
                     onCheckedChange={(checked) => {
                       const next = new Set(workingAgentIds);
                       if (checked) next.add(agent.id);
@@ -281,18 +284,18 @@ export function AgentMultiSelect({
               );
             })}
             {filteredAgents.length === 0 ? (
-              <div className="px-3 py-4 text-sm text-muted-foreground">No matches.</div>
+              <div className="px-3 py-4 text-sm text-muted-foreground">{zh ? "没有匹配项。" : "No matches."}</div>
             ) : null}
           </div>
         )}
           <div className="flex items-center justify-between border-t border-border px-3 py-2">
             <span className="text-xs text-muted-foreground">
-              {workingAgentIds.size === 0 ? "No agents selected" : `${workingAgentIds.size} selected`}
+              {workingAgentIds.size === 0 ? (zh ? "未选择智能体" : "No agents selected") : (zh ? `已选择 ${workingAgentIds.size} 个` : `${workingAgentIds.size} selected`)}
             </span>
             <div className="flex items-center gap-2">
               {staged ? (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={pending}>
-                  Cancel
+                  {zh ? "取消" : "Cancel"}
                 </Button>
               ) : null}
               <Button
@@ -304,7 +307,7 @@ export function AgentMultiSelect({
                 }}
                 disabled={pending}
               >
-                {staged ? (pending ? "Saving…" : "Save") : "Done"}
+                {staged ? (pending ? (zh ? "正在保存…" : "Saving…") : (zh ? "保存" : "Save")) : (zh ? "完成" : "Done")}
               </Button>
             </div>
           </div>

@@ -171,7 +171,7 @@ test.describe("Onboarding wizard", () => {
     await page.goto("/onboarding");
 
     const startBtn = page.getByRole("button", {
-      name: /Start Onboarding|New Organization|Add Agent/,
+      name: /开始引导|新建组织|添加智能体/,
     });
     if (await startBtn.count()) {
       await startBtn.first().click();
@@ -182,21 +182,21 @@ test.describe("Onboarding wizard", () => {
     }
 
     await expect(
-      page.getByRole("heading", { name: "What is the name of your organization?" }),
+      page.getByRole("heading", { name: "你的组织叫什么名字？" }),
     ).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${COMPANY_NAME}-reload`);
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("textbox", { name: "名称", exact: true }).fill(`${COMPANY_NAME}-reload`);
+    await page.getByRole("button", { name: /^继续/ }).click();
 
     await page.waitForSelector("#onboarding-agent-name", { timeout: 30_000 });
     await page.locator("#onboarding-agent-name").fill("Ada");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
 
     const source = page.getByRole("radio").first();
     await source.waitFor({ timeout: 30_000 });
     await source.click();
 
-    const cardInstruction = page.getByText("Return to this window and enter the authorization code.");
-    const signInButton = page.getByRole("link", { name: "Sign in", exact: true });
+    const cardInstruction = page.getByText("返回此窗口并输入授权代码。");
+    const signInButton = page.getByRole("link", { name: "登录", exact: true });
 
     await expect(cardInstruction).toBeVisible({ timeout: 30_000 });
     await expect(signInButton).toBeVisible({ timeout: 15_000 });
@@ -233,7 +233,7 @@ test.describe("Onboarding wizard", () => {
     const resumedSelection = { ...savedSelection, setupAgentId,
       runner: setup.adapterType === "paperclip_runner" ? "paperclip" : "legacy" };
     const assertResumedLogin = async () => {
-      await expect(page.getByRole("heading", { name: "Connect a model", exact: true })).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole("heading", { name: "连接模型", exact: true })).toBeVisible({ timeout: 15_000 });
       await expect(page.getByTestId("onboarding-wizard").getByText("Ada", { exact: true })).toBeVisible();
       await expect(page.getByRole("radio", { name: "Claude", exact: true })).toBeChecked();
       await expect(cardInstruction).toBeVisible({ timeout: 15_000 });
@@ -252,7 +252,7 @@ test.describe("Onboarding wizard", () => {
     await expect.poll(() => resumedCompanyIds.length, { timeout: 15_000 }).toBeGreaterThan(beforeReopenReads);
     await assertResumedLogin();
 
-    const codeField = page.getByRole("textbox", { name: "Authorization code", exact: true });
+    const codeField = page.getByRole("textbox", { name: "授权代码", exact: true });
     await page.context().route(AUTHORIZATION_URL, route => route.fulfill({ contentType: "text/html", body: "<title>Test provider</title>" }));
     const newTab = page.context().waitForEvent("page");
     await signInButton.click();
@@ -309,7 +309,7 @@ test.describe("Onboarding wizard", () => {
     await page.goto("/onboarding");
 
     const startBtn = page.getByRole("button", {
-      name: /Start Onboarding|New Organization|Add Agent/,
+      name: /开始引导|新建组织|添加智能体/,
     });
     if (await startBtn.count()) {
       await startBtn.first().click();
@@ -320,20 +320,20 @@ test.describe("Onboarding wizard", () => {
     }
 
     await expect(
-      page.getByRole("heading", { name: "What is the name of your organization?" }),
+      page.getByRole("heading", { name: "你的组织叫什么名字？" }),
     ).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${COMPANY_NAME}-probe-gate`);
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("textbox", { name: "名称", exact: true }).fill(`${COMPANY_NAME}-probe-gate`);
+    await page.getByRole("button", { name: /^继续/ }).click();
 
     await page.waitForSelector("#onboarding-agent-name", { timeout: 30_000 });
     await page.locator("#onboarding-agent-name").fill("Ada");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
 
     const source = page.getByRole("radio").first();
     await source.waitFor({ timeout: 30_000 });
     await source.click();
 
-    const connect = page.getByRole("button", { name: "Connect", exact: true });
+    const connect = page.getByRole("button", { name: "连接", exact: true });
     await expect(connect).toBeEnabled({ timeout: 30_000 });
     await connect.click();
 

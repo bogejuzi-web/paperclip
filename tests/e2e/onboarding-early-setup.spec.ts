@@ -8,19 +8,19 @@ test.describe("Onboarding wizard", () => {
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
     await page.goto("/onboarding");
-    const startBtn = page.getByRole("button", { name: /Start Onboarding|New Organization|Add Agent/ });
+    const startBtn = page.getByRole("button", { name: /开始引导|新建组织|添加智能体/ });
     if (await startBtn.count()) await startBtn.first().click();
     const createCard = page.getByRole("button", { name: /Build a new organization/ });
     if (await createCard.count()) await createCard.first().click();
 
     await expect(
-      page.getByRole("heading", { name: "What is the name of your organization?" }),
+      page.getByRole("heading", { name: "你的组织叫什么名字？" }),
     ).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill(COMPANY_NAME);
+    await page.getByRole("textbox", { name: "名称", exact: true }).fill(COMPANY_NAME);
     const draftCreated = page.waitForResponse((response) =>
       response.request().method() === "POST"
       && /^\/api\/companies\/[^/]+\/agents$/.test(new URL(response.url()).pathname), { timeout: 30_000 });
-    await page.getByRole("button", { name: /^Continue/ }).click();
+    await page.getByRole("button", { name: /^继续/ }).click();
 
     const nameField = page.locator("#onboarding-agent-name");
     await nameField.waitFor({ timeout: 30_000 });
@@ -38,7 +38,7 @@ test.describe("Onboarding wizard", () => {
     await nameField.waitFor({ timeout: 30_000 });
     await nameField.fill("Grace");
     await expect.poll(async () => (await readDraft()).name, { timeout: 15_000 }).toBe("Grace");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("button", { name: "下一步" }).click();
 
     await expect(page.getByRole("radio").first()).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("onboarding-wizard").getByText("Grace", { exact: true })).toBeVisible();

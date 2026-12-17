@@ -71,10 +71,10 @@ test("a Cloud mobile visitor copies the canonical tenant, can sign in there on d
     expect((await (await mobileHealth).json()).cloud).toEqual(cloudHealth.cloud);
     await page.locator("#onboarding-agent-name").fill("Scout");
     await expect.poll(() => page.evaluate(() => matchMedia("(width < 40rem)").matches)).toBe(true);
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    const nudge = page.getByRole("region", { name: "Setup is easier on desktop" });
+    await page.getByRole("button", { name: "下一步", exact: true }).click();
+    const nudge = page.getByRole("region", { name: "在电脑上设置更方便" });
     await expect(nudge).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Connect a model" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "连接模型" })).toBeVisible();
     await expect(page.getByRole("radio").first()).toBeVisible();
     const progress = page.locator('button[aria-current="step"]').locator("..");
     const dots = progress.locator('button > span[aria-hidden="true"]');
@@ -85,16 +85,16 @@ test("a Cloud mobile visitor copies the canonical tenant, can sign in there on d
     }))).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("mobile-01-nudge.png"), animations: "disabled" });
 
-    await nudge.getByRole("button", { name: "Continue on desktop" }).click();
-    const handoff = nudge.getByRole("textbox", { name: "Desktop setup link" });
+    await nudge.getByRole("button", { name: "在电脑上继续" }).click();
+    const handoff = nudge.getByRole("textbox", { name: "电脑端设置链接" });
     const destination = new URL("/onboarding", canonicalTenant);
     await expect(handoff).toHaveValue(destination.href);
-    await expect(nudge).toContainText("You may need to re-enter setup choices.");
-    const copy = nudge.getByRole("button", { name: "Copy setup link" });
+    await expect(nudge).toContainText("你可能需要重新选择设置。");
+    const copy = nudge.getByRole("button", { name: "复制设置链接" });
     await expect(copy).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath("mobile-cloud-https-handoff.png"), animations: "disabled" });
     await copy.click();
-    const copied = nudge.getByRole("button", { name: "Link copied" });
+    const copied = nudge.getByRole("button", { name: "链接已复制" });
     await expect(copied).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(destination.href);
     await page.evaluate(() => {
@@ -106,7 +106,7 @@ test("a Cloud mobile visitor copies the canonical tenant, can sign in there on d
       Object.defineProperty(document, "execCommand", { value: () => false });
     });
     await copied.click();
-    await expect(nudge.getByText("Automatic copy is unavailable. Copy the selected link manually.")).toBeVisible();
+    await expect(nudge.getByText("无法自动复制，请手动复制已选中的链接。")).toBeVisible();
     await expect(handoff).toBeFocused();
     expect(await handoff.evaluate((element: HTMLInputElement) =>
       element.value.slice(element.selectionStart ?? 0, element.selectionEnd ?? 0))).toBe(destination.href);
@@ -120,7 +120,7 @@ test("a Cloud mobile visitor copies the canonical tenant, can sign in there on d
     expect(cloudRedirects).toBe(1);
     expect(new URL(desktopPage.url()).pathname).toBe(destination.pathname);
     await expect(desktopName).not.toHaveValue("Scout");
-    await expect(desktopPage.getByRole("region", { name: "Setup is easier on desktop" })).toHaveCount(0);
+    await expect(desktopPage.getByRole("region", { name: "在电脑上设置更方便" })).toHaveCount(0);
     await desktopPage.screenshot({ path: testInfo.outputPath("mobile-03-desktop-handoff.png"), animations: "disabled" });
     await expect.poll(async () => (await (await request.get(`/api/companies/${company.id}/agents`)).json()))
       .toEqual([expect.objectContaining({ pauseReason: "setup" })]);
@@ -132,12 +132,12 @@ test("a Cloud mobile visitor copies the canonical tenant, can sign in there on d
     const continuedPage = await continuedMobile.newPage();
     await continuedPage.goto(`/${continuedCompany.issuePrefix}/onboarding`);
     await continuedPage.locator("#onboarding-agent-name").fill("Scout");
-    await continuedPage.getByRole("button", { name: "Next", exact: true }).click();
-    const continuedNudge = continuedPage.getByRole("region", { name: "Setup is easier on desktop" });
-    await continuedNudge.getByRole("button", { name: "Keep going here" }).click();
+    await continuedPage.getByRole("button", { name: "下一步", exact: true }).click();
+    const continuedNudge = continuedPage.getByRole("region", { name: "在电脑上设置更方便" });
+    await continuedNudge.getByRole("button", { name: "继续在此设置" }).click();
     await expect(continuedNudge).toHaveCount(0);
     await expect(continuedPage.getByRole("radio").first()).toBeFocused();
-    await expect(continuedPage.getByRole("heading", { name: "Connect a model" })).toBeVisible();
+    await expect(continuedPage.getByRole("heading", { name: "连接模型" })).toBeVisible();
     await expect.poll(async () => (await (await request.get(`/api/companies/${continuedCompany.id}/agents`)).json())
       .map((agent: { name: string }) => agent.name)).toEqual(["Scout"]);
     await continuedPage.screenshot({ path: testInfo.outputPath("mobile-04-kept-going.png"), animations: "disabled" });
@@ -166,10 +166,10 @@ test("self-hosted mobile onboarding keeps its original model step and agent draf
     const page = await mobile.newPage();
     await page.goto(`/${company.issuePrefix}/onboarding`);
     await page.locator("#onboarding-agent-name").fill("Local Scout");
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Connect a model" })).toBeVisible();
+    await page.getByRole("button", { name: "下一步", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "连接模型" })).toBeVisible();
     await expect(page.getByRole("radio").first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue on desktop" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "在电脑上继续" })).toHaveCount(0);
     await expect.poll(async () => (await (await request.get(`/api/companies/${company.id}/agents`)).json())
       .map((agent: { name: string }) => agent.name)).toEqual(["Local Scout"]);
   } finally {

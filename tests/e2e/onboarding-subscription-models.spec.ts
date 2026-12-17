@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 type Outcome = "pass" | "fallback" | "quota_exhausted" | "auth_required" | "unknown";
-const genericError = "The environment test failed. Fix the reported checks before you hire this agent.";
+const genericError = "环境测试失败，请先解决检查中报告的问题，再启用智能体。";
 const messages = {
   quota_exhausted: "Your account has no usage remaining. Check your plan's limits or available credits.",
   auth_required: "Your sign-in could not be verified. Please sign in again.",
@@ -80,7 +80,7 @@ async function setup(page: Page, provider: "Claude" | "OpenAI", initialOutcome: 
     && response.url().endsWith(`/companies/${company.id}/agents`));
   await page.goto("/onboarding");
   await page.locator("#onboarding-agent-name").fill("Recovery lead");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("button", { name: "下一步", exact: true }).click();
   agent = await (await created).json();
   await page.getByRole("radio", { name: new RegExp(provider) }).click();
   return { candidates, probes, hires, newSignIns, removals, setOutcome: (value: Outcome) => { outcome = value; } };
@@ -104,12 +104,12 @@ for (const scenario of [
     if (scenario.reason !== "unknown") await expect(page.getByText(genericError, { exact: true })).toHaveCount(0);
     expect(fixture.probes).toHaveLength(1);
     expect(fixture.hires).toHaveLength(0);
-    await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Connect", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "返回", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "连接", exact: true })).toBeEnabled();
     await expect(page.getByRole("button", { name: /Use another subscription|Remove this connection|Sign in to another account|Change provider/ })).toHaveCount(0);
     const signInsBeforeRetry = fixture.newSignIns.length;
     fixture.setOutcome("pass");
-    await page.getByRole("button", { name: "Connect", exact: true }).click();
+    await page.getByRole("button", { name: "连接", exact: true }).click();
     await expect.poll(() => fixture.hires.length).toBe(1);
     expect(fixture.probes).toHaveLength(2);
     expect(fixture.hires[0]).toMatchObject({ name: "Recovery lead" });

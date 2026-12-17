@@ -10,7 +10,7 @@ import type {
 import { agentsApi } from "@/api/agents";
 import { aiConnectionsApi } from "@/api/ai-connections";
 import { ApiError } from "@/api/client";
-import { describeError } from "@/api/errors";
+import { describeError, errorCodes } from "@/api/errors";
 import { healthApi } from "@/api/health";
 import { queryKeys } from "@/lib/queryKeys";
 import { useLoginAttemptHost } from "@/lib/agent-computer-login";
@@ -27,6 +27,7 @@ import {
 } from "../AdapterLoginChrome";
 import { buildFixedClaudeOAuthBinding } from "../environment-variables-editor/model";
 import { CredentialModeLink } from "../onboarding/CredentialModeLink";
+import { useOnboardingCopy } from "../onboarding/OnboardingCopyContext";
 import { FooterNav, type FooterPrimaryIcon } from "../onboarding/FooterNav";
 import { ModelSourceMark } from "../onboarding/ModelSourceMark";
 import {
@@ -52,6 +53,18 @@ import {
 } from "./ProviderApiKeyField";
 
 export type { ProviderAuthAdapterType } from "./ProviderApiKeyField";
+
+// These codes and messages are emitted by Paperclip's API-key verifier, not
+// by the provider. Unrecognized errors keep their original details.
+const ONBOARDING_KEY_ERRORS: Record<string, string> = {
+  ai_connection_api_key_rejected: "提供商拒绝了此 API 密钥。",
+  ai_connection_billing_required: "此 API 密钥的提供商账户没有余额或尚未设置付款，请处理后重试。",
+  ai_connection_rate_limited: "提供商目前限制了此账户的请求，请稍后重试。",
+  ai_connection_provider_unavailable: "提供商目前不可用，请稍后重试。",
+  ai_connection_verification_timeout: "提供商未及时响应，请重试。",
+  ai_connection_provider_unreachable: "Paperclip 无法连接提供商，请检查此服务器的网络连接后重试。",
+  ai_connection_verification_failed: "提供商无法验证此账户，请重试。",
+};
 
 export type ProviderConnection = {
   env: Record<string, EnvBinding>;
@@ -226,6 +239,7 @@ export function ProviderAuthStep({
   onLoginFailed,
   onPrimarySubmitRef,
 }: ProviderAuthStepProps) {
+  const zh = useOnboardingCopy();
   const queryClient = useQueryClient();
   const getCapabilities = useAdapterCapabilities();
   const adapterCaps = getCapabilities(adapterType);
@@ -712,11 +726,12 @@ export function ProviderAuthStep({
                 const rejected =
                   (cause instanceof ApiError && cause.code === "ai_connection_api_key_rejected") ||
                   errorBody.toLowerCase().includes("rejected this api key");
+                const productError = zh ? errorCodes(cause).map(code => ONBOARDING_KEY_ERRORS[code]).find(Boolean) : undefined;
                 setApiKeyRejected(rejected);
                 setError(
                   cause instanceof Error
-                    ? `Could not store the API key: ${errorBody}`
-                    : "Could not store the API key.",
+                    ? (zh ? `无法保存 API 密钥：${productError ?? errorBody}` : `Could not store the API key: ${errorBody}`)
+                    : (zh ? "无法保存 API 密钥。" : "Could not store the API key."),
                 );
                 return;
               }
@@ -772,7 +787,7 @@ export function ProviderAuthStep({
         if (run !== epoch.current) return;
         if (managedAccount) setApiKey("");
         setError(
-          cause instanceof Error ? describeError(cause).body : "Could not connect to the provider.",
+          cause instanceof Error ? describeError(cause).body : (zh ? "无法连接提供商。" : "Could not connect to the provider."),
         );
       } finally {
         if (run === epoch.current) setBusy(false);
@@ -802,6 +817,7 @@ export function ProviderAuthStep({
       setApiKey,
       storedApiConnection,
       storedLogin.data,
+      zh,
     ],
   );
 
@@ -969,7 +985,7 @@ export function ProviderAuthStep({
       localLoginPrimary.action?.kind === "connecting"
     ) {
       return {
-        label: "Connecting…",
+        label: zh ? "正在连接…" : "Connecting…",
         icon: "spinner" as FooterPrimaryIcon,
         disabled: true,
         onClick: () => {},
@@ -977,7 +993,7 @@ export function ProviderAuthStep({
     }
     if (localReady && combinedError) {
       return {
-        label: "Connect",
+        label: zh ? "连接" : "Connect",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled,
         onClick: () => {
@@ -1002,7 +1018,7 @@ export function ProviderAuthStep({
       }
       if ((loginPhase === "ready" || loginPhase === "waiting") && submitLoginCode) {
         return {
-          label: "Submit code",
+          label: zh ? "提交代码" : "Submit code",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => submitLoginCode(),
@@ -1010,7 +1026,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && lastConnectionRef.current) {
         return {
-          label: "Connect",
+          label: zh ? "连接" : "Connect",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => {
@@ -1021,7 +1037,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && !needsLogin && !canUseLocalLogin) {
         return {
-          label: "Connect",
+          label: zh ? "连接" : "Connect",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => void connect(),
@@ -1029,7 +1045,7 @@ export function ProviderAuthStep({
       }
       if (combinedError && (savedSubscription || storedLogin.data || localReady || auth.data?.status === "present")) {
         return {
-          label: "Connect",
+          label: zh ? "连接" : "Connect",
           icon: "arrow" as FooterPrimaryIcon,
           disabled: disabled,
           onClick: () => void connect(),
@@ -1037,7 +1053,7 @@ export function ProviderAuthStep({
       }
       // Inline subscription card owns the "Sign in" pill button; keep footer passive.
       return {
-        label: "Next",
+        label: zh ? "下一步" : "Next",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: true,
         onClick: () => {},
@@ -1045,7 +1061,7 @@ export function ProviderAuthStep({
     }
     if (method === "api") {
       return {
-        label: selectedKey ? "Use saved API key" : "Connect",
+        label: selectedKey ? (zh ? "使用已保存的 API 密钥" : "Use saved API key") : (zh ? "连接" : "Connect"),
         icon: "arrow" as FooterPrimaryIcon,
         disabled:
           disabled ||
@@ -1056,7 +1072,7 @@ export function ProviderAuthStep({
     }
     if (savedSubscription || storedLogin.data) {
       return {
-        label: "Use saved subscription",
+        label: zh ? "使用已保存的订阅" : "Use saved subscription",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled || savedKeys.loading || Boolean(storedLogin.isPending),
         onClick: () => void connect(),
@@ -1064,14 +1080,14 @@ export function ProviderAuthStep({
     }
     if (auth.data?.status === "present") {
       return {
-        label: "Connect",
+        label: zh ? "连接" : "Connect",
         icon: "arrow" as FooterPrimaryIcon,
         disabled: disabled,
         onClick: () => void connect({ env: {} }),
       };
     }
     return {
-      label: "Connect",
+      label: zh ? "连接" : "Connect",
       icon: "arrow" as FooterPrimaryIcon,
       disabled: true,
       onClick: () => {},
@@ -1150,8 +1166,8 @@ export function ProviderAuthStep({
               instruction={
                 apiCardInstructionOverride ??
                 (allowSavedCredentials && savedKeys.options.length > 0
-                  ? "Choose a saved API key or enter a new one"
-                  : `Provide your ${provider} API key to connect.`)
+                  ? (zh ? "选择已保存的 API 密钥或输入新密钥" : "Choose a saved API key or enter a new one")
+                  : (zh ? `请输入 ${provider} API 密钥以连接。` : `Provide your ${provider} API key to connect.`))
               }
             >
               {apiCardOverride ?? (
@@ -1177,8 +1193,8 @@ export function ProviderAuthStep({
                       value={apiKey}
                       placeholder={
                         storedApiConnection
-                          ? "Key entered. Retry the connection."
-                          : "Enter API key here"
+                          ? (zh ? "已输入密钥，请重试连接。" : "Key entered. Retry the connection.")
+                          : (zh ? "在此输入 API 密钥" : "Enter API key here")
                       }
                       rejected={apiKeyRejected || externalApiKeyRejected}
                       disabled={busy || externalBusy || disabled}
@@ -1219,14 +1235,14 @@ export function ProviderAuthStep({
                   disabled={retryingLoginComputer}
                   onClick={onRetryLoginComputer}
                 >
-                  Retry preparation
+                  {zh ? "重试准备" : "Retry preparation"}
                 </Button>
               )}
             </div>
           ) : needsLogin && loginHostPending ? (
             <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Sign-in starts when your agent&rsquo;s computer is ready.
+              {zh ? "智能体的计算机准备就绪后将开始登录。" : "Sign-in starts when your agent’s computer is ready."}
             </p>
           ) : preparingEnvironment ||
             (needsHealth && health.isPending && !needsLogin) ||
@@ -1249,7 +1265,7 @@ export function ProviderAuthStep({
           ) : needsLogin && awaitingLoginRequest ? (
             <OnboardingLoginCard
               revealTogether
-              instruction={`Connect your ${provider} subscription.`}
+              instruction={zh ? `连接你的 ${provider} 订阅。` : `Connect your ${provider} subscription.`}
             >
               <Button
                 type="button"
@@ -1258,7 +1274,7 @@ export function ProviderAuthStep({
                 onClick={() => setLoginRequested(true)}
               >
                 <span className="size-(--sz-30px) shrink-0">{signInMark}</span>
-                Prepare sign-in
+                {zh ? "准备登录" : "Prepare sign-in"}
               </Button>
             </OnboardingLoginCard>
           ) : needsLogin ? (
@@ -1310,7 +1326,7 @@ export function ProviderAuthStep({
                 setAuthorizationUrl(null);
                 if (managedAccount) {
                   if (!sessionId) {
-                    setError("The login did not return a saved connection. Try again.");
+                    setError(zh ? "登录未返回已保存的连接，请重试。" : "The login did not return a saved connection. Try again.");
                     return;
                   }
                   const run = epoch.current;
@@ -1325,7 +1341,7 @@ export function ProviderAuthStep({
                     .catch(() => {
                       if (run !== epoch.current) return;
                       setLoginPhase("ready");
-                      setError("Could not retrieve the saved connection. Go back and retry.");
+                      setError(zh ? "无法获取已保存的连接，请返回并重试。" : "Could not retrieve the saved connection. Go back and retry.");
                     });
                   return;
                 }
@@ -1363,7 +1379,7 @@ export function ProviderAuthStep({
                     setError(
                       cause instanceof Error
                         ? describeError(cause).body
-                        : "Could not finish connecting your subscription.",
+                        : (zh ? "无法完成订阅连接。" : "Could not finish connecting your subscription."),
                     );
                   }
                 })();
@@ -1372,8 +1388,8 @@ export function ProviderAuthStep({
           ) : savedSubscription ? null : localReady ? (
             <p role="status" className="text-sm text-muted-foreground">
               {combinedError
-                ? "Retry saving your connected account."
-                : "Saving your connected account…"}
+                ? (zh ? "请重试保存已连接的账户。" : "Retry saving your connected account.")
+                : (zh ? "正在保存已连接的账户…" : "Saving your connected account…")}
             </p>
           ) : canUseLocalLogin && !storedLogin.data ? (
             <LocalProviderLoginInstructions
@@ -1409,15 +1425,15 @@ export function ProviderAuthStep({
             />
           ) : browserSignInUnavailable ? (
             <p role="status" className="text-sm text-muted-foreground">
-              This environment does not support browser sign-in. Switch to an API key below instead.
+              {zh ? "此环境不支持浏览器登录，请在下方改用 API 密钥。" : "This environment does not support browser sign-in. Switch to an API key below instead."}
             </p>
           ) : storedLogin.data ? (
             <p className="text-sm text-muted-foreground">
-              Use your saved Claude subscription for this agent.
+              {zh ? "为此智能体使用已保存的 Claude 订阅。" : "Use your saved Claude subscription for this agent."}
             </p>
           ) : auth.data?.status === "present" ? (
             <p className="text-sm text-muted-foreground">
-              Use the existing provider connection for this environment.
+              {zh ? "使用此环境中已有的提供商连接。" : "Use the existing provider connection for this environment."}
             </p>
           ) : null}
         </div>
@@ -1431,7 +1447,7 @@ export function ProviderAuthStep({
 
       {allowSavedCredentials && method === "subscription" && storedLoginView.kind === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not check your saved Claude subscription. Try again.
+          {zh ? "无法检查已保存的 Claude 订阅，请重试。" : "Could not check your saved Claude subscription. Try again."}
         </p>
       )}
       {combinedError && (
@@ -1441,7 +1457,7 @@ export function ProviderAuthStep({
       )}
       {needsHealth && healthView.kind === "error" && (
         <p role="alert" className="mt-4 text-sm text-destructive">
-          Could not prepare sign-in. Reload this page to try again.
+          {zh ? "无法准备登录，请刷新页面重试。" : "Could not prepare sign-in. Reload this page to try again."}
         </p>
       )}
 
@@ -1451,6 +1467,7 @@ export function ProviderAuthStep({
 
       {showFooter && (
         <FooterNav
+          backLabel={zh ? "返回" : "Back"}
           compact={compactFooter}
           onBack={
             hideBackButton || !onBack
