@@ -173,7 +173,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }, [agents]);
 
   useEffect(() => {
-    if (!embedded) setBreadcrumbs([{ label: "Org Chart" }]);
+    if (!embedded) setBreadcrumbs([{ label: "组织架构" }]);
   }, [embedded, setBreadcrumbs]);
 
   const [tasksVisible, setShowTasks] = useState(simulateTasks);
@@ -458,7 +458,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   useImperativeHandle(actionsRef, () => cameraActions, [cameraActions]);
   const controls = (
     <OrgChartControls {...cameraActions}>
-      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />Tasks</Button>}
+      {enableTaskLayer && <Button variant={showTasks ? "secondary" : "outline"} size="sm" aria-pressed={showTasks} onClick={() => setShowTasks(value => !value)}><Layers className="size-4" />任务</Button>}
     </OrgChartControls>
   );
   const taskWidth = Math.min(geometry.taskLabelWidth, Math.max(0, viewport.width - geometry.padding * 2));
@@ -480,7 +480,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }, [tasks, taskStartX, taskWidth, taskGap, taskScroll, viewport.width, nodesById]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Network} message="Select an organization to view the org chart." />;
+    return <EmptyState icon={Network} message="选择组织以查看组织架构。" />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -494,7 +494,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
       <QueryErrorState
         size="page"
         error={orgTreeView.error}
-        action="load the org chart"
+        action="加载组织架构"
         onRetry={orgTreeView.retry}
         retrying={orgTreeView.isFetching}
       />
@@ -502,7 +502,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
   }
 
   if (orgTree && orgTree.length === 0) {
-    return <EmptyState icon={Network} message="No organizational hierarchy defined." />;
+    return <EmptyState icon={Network} message="暂无组织架构。" />;
   }
 
   return (
@@ -518,7 +518,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
           <Link to="/company/import">
             <Button variant="outline" size="sm">
               <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Import organization
+              导入组织
             </Button>
           </Link>
         ) : null}
@@ -526,7 +526,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
           <Link to="/company/export">
             <Button variant="outline" size="sm">
               <Download className="mr-1.5 h-3.5 w-3.5" />
-              Export organization
+              导出组织
             </Button>
           </Link>
         ) : null}
@@ -591,7 +591,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
               .replace(/^(?:Claude|Codex)\s+/i, "");
             const effort = agent ? readComposerRunSettings({ adapterConfig: agent.adapterConfig }, agent.adapterType).effort : null;
             const status = (agent?.status ?? node.status).replace(/_/g, " ");
-            const statusLabel = status === "active" ? "Idle" : status.charAt(0).toUpperCase() + status.slice(1);
+            const statusLabel = statusLabelFor(status);
             const starPending = membershipMutation.isPending && membershipMutation.variables?.resourceId === node.id;
             const openAgent = () => navigate(agent ? agentUrl(agent) : `/agents/${node.id}`);
 
@@ -606,7 +606,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
                 interactive
                 role="link"
                 tabIndex={0}
-                aria-label={`Open ${node.name} overview`}
+                aria-label={`打开 ${node.name} 概览`}
                 className="org-chart-agent-card absolute gap-0 select-none"
                 onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) openAgent(); }}
                 style={{
@@ -692,11 +692,11 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
           </svg>
           <div className="org-task-band absolute inset-x-0" style={{ top: toolbarHeight }}>
             <div className="org-task-legend text-xs text-muted-foreground" role="status">
-              {simulateTasks ? `${tasks.length} simulated running tasks · preview only`
-                : taskRunsView.kind === "error" ? <QueryErrorState size="inline" error={taskRunsView.error} action="load running tasks" onRetry={taskRunsView.retry} />
-                : taskTitlesView.kind === "error" && taskIds.length ? <QueryErrorState size="inline" error={taskTitlesView.error} action="load task titles" onRetry={taskTitlesView.retry} />
-                : taskRunsView.kind === "stale" ? "Task updates paused while reconnecting…"
-                : taskRunsQuery.isPending || taskRunsView.kind === "reconnecting" ? "Loading running tasks…" : tasks.length ? `${tasks.length} running ${tasks.length === 1 ? "task" : "tasks"}${(taskRunsQuery.data?.length ?? 0) >= 100 ? " · showing first 100 runs" : ""}` : "No running tasks"}
+              {simulateTasks ? `${tasks.length} 个模拟运行中任务 · 仅供预览`
+                : taskRunsView.kind === "error" ? <QueryErrorState size="inline" error={taskRunsView.error} action="加载运行中任务" onRetry={taskRunsView.retry} />
+                : taskTitlesView.kind === "error" && taskIds.length ? <QueryErrorState size="inline" error={taskTitlesView.error} action="加载任务标题" onRetry={taskTitlesView.retry} />
+                : taskRunsView.kind === "stale" ? "重新连接时任务更新已暂停…"
+                : taskRunsQuery.isPending || taskRunsView.kind === "reconnecting" ? "正在加载运行中的任务…" : tasks.length ? `${tasks.length} 个运行中的任务${(taskRunsQuery.data?.length ?? 0) >= 100 ? " · 仅显示前 100 次运行" : ""}` : "没有运行中的任务"}
             </div>
             <div className="org-task-strip" onScroll={event => setTaskScroll(event.currentTarget.scrollLeft)} onWheel={event => event.stopPropagation()} onMouseDown={event => event.stopPropagation()}
               onTouchStart={event => { event.stopPropagation(); taskTouchX.current = event.touches[0]?.clientX ?? null; }}
@@ -712,7 +712,7 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
                 {tasks.map((task, index) => {
                   const labelProps = {
                     "data-org-task": true,
-                    title: `${simulateTasks ? "Simulated task" : task.identifier ?? "Task"} · ${task.title} · Working: ${task.agentIds.map(id => agentMap.get(id)?.name ?? "Agent").join(", ")}`,
+                    title: `${simulateTasks ? "模拟任务" : task.identifier ?? "任务"} · ${task.title} · 工作中：${task.agentIds.map(id => agentMap.get(id)?.name ?? "智能体").join(", ")}`,
                     className: "org-task-label absolute flex items-center gap-1.5 rounded px-2 text-xs text-muted-foreground no-underline hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                     style: { left: taskStartX + index * (taskWidth + taskGap), width: taskWidth, height: geometry.taskHeight },
                     children: <><Paperclip className="size-3 shrink-0" /><span className="truncate">{task.title}</span></>,
@@ -729,6 +729,21 @@ export function OrgChart({ orgTree: providedOrgTree, agents: providedAgents, mat
 }
 
 const roleLabels: Record<string, string> = AGENT_ROLE_LABELS;
+
+function statusLabelFor(status: string): string {
+  const labels: Record<string, string> = {
+    active: "空闲",
+    idle: "空闲",
+    running: "运行中",
+    paused: "已暂停",
+    error: "错误",
+    pending: "待处理",
+    pending_approval: "待审批",
+    waiting: "等待中",
+  };
+  return labels[status.replace(/ /g, "_")] ?? status;
+}
+
 
 function roleLabel(role: string): string {
   return roleLabels[role] ?? role;
