@@ -50,3 +50,25 @@ test("coordinator more menu can pin a destination", async ({ page, request }) =>
     await expect(page.getByRole("button", { name: "取消固定 产物", exact: true }).first()).toBeVisible();
   } finally { await request.delete(`/api/companies/${company.id}`); }
 });
+
+test("home settings failure exposes a localized retry and recovers", async ({ page, request }) => {
+  const response = await request.post("/api/companies", { data: { name: "设置重试测试" } });
+  expect(response.ok()).toBe(true);
+  const company = await response.json();
+  try {
+    const agent = await request.post(`/api/companies/${company.id}/agents`, { data: { name: "测试智能体", role: "ceo", adapterType: "process", adapterConfig: { command: "true" } } });
+    expect(agent.ok()).toBe(true);
+    let failing = true;
+    await page.route("**/api/instance/settings/experimental", route => failing
+      ? route.fulfill({ status: 500, json: { error: "Original settings failure" } })
+      : route.continue());
+    await page.goto(`/${company.issuePrefix}`);
+    const alert = page.getByRole("alert").filter({ hasText: "无法加载设置" });
+    await expect(alert).toBeVisible({ timeout: 30000 });
+    await expect(alert).toContainText("Original settings failure");
+    failing = false;
+    await alert.getByRole("button", { name: "重试" }).click();
+    await expect(page).toHaveURL(new RegExp(`/${company.issuePrefix}/dashboard$`));
+    await expect(alert).toHaveCount(0);
+  } finally { await request.delete(`/api/companies/${company.id}`); }
+});
