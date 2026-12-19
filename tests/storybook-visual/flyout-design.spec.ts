@@ -59,7 +59,7 @@ test("Popover Account Menu matches the canonical Sidebar Account Menu", async ({
     })));
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
-    const trigger = page.getByRole("button", { name: "Open account menu", exact: true });
+    const trigger = page.getByRole("button", { name: "打开账户菜单", exact: true });
     await expect(trigger).toBeFocused();
     await trigger.click();
     await expect(menu).toBeVisible();

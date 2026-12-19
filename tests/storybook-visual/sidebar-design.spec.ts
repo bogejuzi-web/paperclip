@@ -20,7 +20,7 @@ test("standalone sidebar supports resize, navigation states, search and producti
   await expect(dashboard).toHaveCSS("background-color", "rgb(51, 51, 51)");
   await dashboard.focus();
   await expect(dashboard).toBeFocused();
-  const resize = page.getByRole("separator", { name: "Resize sidebar" });
+  const resize = page.getByRole("separator", { name: "调整侧栏宽度" });
   await resize.press("ArrowRight");
   await expect(resize).toHaveAttribute("aria-valuenow", "256");
   await page.reload();
@@ -48,7 +48,7 @@ test("standalone sidebar supports resize, navigation states, search and producti
 test("sidebar specimens cover narrow, overflowing and empty recents", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openSidebar(page, "narrow");
-  await expect(page.getByRole("separator", { name: "Resize sidebar" })).toHaveAttribute("aria-valuenow", "208");
+  await expect(page.getByRole("separator", { name: "调整侧栏宽度" })).toHaveAttribute("aria-valuenow", "208");
   await openSidebar(page, "long-labels");
   const label = page.locator(".design-sidebar-recents a").first().locator("[data-cell-marquee]");
   await expect(label).toHaveAttribute("data-truncated", "true");
@@ -73,7 +73,7 @@ test("sidebar specimens cover narrow, overflowing and empty recents", async ({ p
   expect((await header.boundingBox())!.y).toBe(headerY);
   await expect(recents).not.toHaveAttribute("data-scroll-active");
   await expect(recents).toHaveCSS("scrollbar-color", "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)");
-  await expect(page.getByRole("button", { name: "Open account menu", exact: true })).toBeInViewport();
+  await expect(page.getByRole("button", { name: "打开账户菜单", exact: true })).toBeInViewport();
   await openSidebar(page, "empty-recent-tasks");
   await expect(page.locator(".design-sidebar-recents")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Tasks", exact: true })).toBeVisible();

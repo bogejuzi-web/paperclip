@@ -44,7 +44,7 @@ test("shared sidebar and portaled account menu use the simplified weights and xs
   const organization = page.getByRole("button", { name: /organization switcher/ }).locator("[data-cell-marquee]");
   await expect(organization).toHaveCSS("font-weight", "600");
   await expect(page.getByRole("button", { name: "New Task", exact: true })).toHaveCSS("font-weight", "400");
-  await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+  await page.getByRole("button", { name: "打开账户菜单", exact: true }).click();
   const header = page.locator("[data-flyout-profile]");
   await expect(header).toBeVisible();
   await expect(header.locator("p")).toHaveCSS("font-size", "12px");

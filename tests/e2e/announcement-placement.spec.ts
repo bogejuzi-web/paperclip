@@ -120,7 +120,7 @@ test.describe("Announcement placement on a new company's first task", () => {
       await expect.soft(announcement.getByRole("link", { name: "Explore connectors" })).toBeInViewport();
 
       // The account menu stays reachable while the card shows.
-      const accountTrigger = page.getByRole("button", { name: "Open account menu" });
+      const accountTrigger = page.getByRole("button", { name: "打开账户菜单" });
       const accountBox = await box(accountTrigger, "account menu trigger");
       expect.soft(overlapArea(card, accountBox), `${label}: announcement overlaps account menu`).toBe(0);
       await accountTrigger.click();
@@ -163,7 +163,7 @@ test.describe("Announcement placement on a new company's first task", () => {
       .toBeCloseTo(sidebarBox.width, 0);
     expect.soft(card.height, "docked card keeps at most half the window height").toBeLessThanOrEqual(viewport.height / 2 + 1);
     await expect.soft(page.getByLabel("Workspace navigation").getByRole("link", { name: "Tasks" })).toBeInViewport();
-    const accountTrigger = page.getByRole("button", { name: "Open account menu" });
+    const accountTrigger = page.getByRole("button", { name: "打开账户菜单" });
     await expect.soft(accountTrigger).toBeInViewport();
     expect.soft(overlapArea(card, await box(accountTrigger, "account menu trigger"))).toBe(0);
     // The card scrolls, so its actions stay reachable.

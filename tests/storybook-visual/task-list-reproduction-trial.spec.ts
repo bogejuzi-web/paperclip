@@ -22,7 +22,7 @@ test("matches the pre-implementation frozen reference and mounts canonical compo
   await expect(page.getByRole("columnheader")).toHaveText(["Task", "Task ID", "Last updated"]);
   await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toHaveValue("");
   await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(0);
-  await expect(page.getByRole("separator", { name: "Resize sidebar" })).toHaveAttribute("aria-valuenow", "240");
+  await expect(page.getByRole("separator", { name: "调整侧栏宽度" })).toHaveAttribute("aria-valuenow", "240");
   const screenshot = await page.screenshot({ path: testInfo.outputPath("reproduction.png"), animations: "disabled" });
   expect(screenshot.equals(readFileSync(referencePng))).toBe(true);
   const components = await page.getByTestId("design-page-shell").evaluate(element => {
@@ -201,7 +201,7 @@ test("canonical organization/account menus and sidebar resizing", async ({ page 
   await page.getByRole("toolbar", { name: "Task list controls" }).getByRole("button", { name: "New Task", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+  await page.getByRole("button", { name: "打开账户菜单", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Account", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Invite", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -211,7 +211,7 @@ test("canonical organization/account menus and sidebar resizing", async ({ page 
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText("No tasks in this organization", { exact: true })).toBeVisible();
   await expect(page.locator(".design-sidebar-recents a")).toHaveCount(0);
-  const resize = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+  const resize = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
   await resize.press("ArrowRight");
   await expect(resize).toHaveAttribute("aria-valuenow", "256");
   await page.reload();

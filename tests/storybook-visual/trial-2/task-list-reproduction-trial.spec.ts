@@ -63,7 +63,7 @@ test.describe("independent second trial", () => {
     await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toHaveValue("");
     await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
     await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(0);
-    await expect(page.getByRole("separator", { name: "Resize sidebar" })).toHaveAttribute("aria-valuenow", "240");
+    await expect(page.getByRole("separator", { name: "调整侧栏宽度" })).toHaveAttribute("aria-valuenow", "240");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(page.getByRole("dialog")).toHaveCount(0);
     const actual = await page.screenshot({ path: join(evidence!, "reproduction.png"), animations: "disabled", caret: "hide", scale: "css" });
@@ -289,7 +289,7 @@ test.describe("independent second trial", () => {
     await page.getByRole("toolbar", { name: "Task list controls" }).getByRole("button", { name: "New Task", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+    await page.getByRole("button", { name: "打开账户菜单", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Account", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Invite", exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -299,7 +299,7 @@ test.describe("independent second trial", () => {
     await expect(rows(page)).toHaveCount(0);
     await expect(page.getByText("No tasks in this organization", { exact: true })).toBeVisible();
     await expect(page.locator(".design-sidebar-recents a")).toHaveCount(0);
-    const resize = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+    const resize = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
     await resize.press("ArrowRight");
     await expect(resize).toHaveAttribute("aria-valuenow", "256");
     await page.reload();
@@ -336,7 +336,7 @@ test("freeze reference before implementation", async ({ page, browser }) => {
   await expect(page.getByRole("button", { name: "Collapse all tasks", exact: true })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
-  await expect(page.getByRole("separator", { name: "Resize sidebar" })).toHaveAttribute("aria-valuenow", "240");
+  await expect(page.getByRole("separator", { name: "调整侧栏宽度" })).toHaveAttribute("aria-valuenow", "240");
   await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(0);
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);

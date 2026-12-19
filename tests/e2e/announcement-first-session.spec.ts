@@ -105,7 +105,7 @@ test.describe("Announcement well (N-13)", () => {
     expect(firstTask.originKind).toBe("onboarding_first_task");
 
     await page.goto(`/${company.prefix}/issues/${firstTask.identifier}`);
-    await expect(page.getByRole("button", { name: "Open account menu" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "打开账户菜单" })).toBeVisible();
     await page.waitForTimeout(SETTLE_WAIT_MS);
     await page.screenshot({ path: test.info().outputPath("onboarding-task.png") });
     const well = page.getByRole("complementary", { name: "Paperclip announcements" });

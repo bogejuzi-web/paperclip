@@ -12,7 +12,7 @@ test("two and three panes share the sidebar, maintain boundaries, and fit narrow
   await openShell(page, "two-panes");
   const main = page.getByRole("main");
   const sidebar = page.locator(".design-sidebar");
-  const resize = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+  const resize = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(sidebar).toHaveCSS("width", "240px");
   expect((await main.boundingBox())!.width).toBe(960);
@@ -90,7 +90,7 @@ test("right divider matches the left highlight, resizes in both directions, pers
   await openShell(page, "three-panes");
   const pane = page.getByRole("complementary", { name: "Right sidebar", exact: true });
   const resize = page.getByRole("separator", { name: "Resize right sidebar", exact: true });
-  const left = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+  const left = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
   await expect(resize).toHaveAttribute("aria-valuenow", "320");
   await expect(resize).toHaveCSS("width", "8px");
   const highlight = await left.evaluate(element => getComputedStyle(element).getPropertyValue("--ring").trim());
@@ -142,7 +142,7 @@ test("right divider matches the left highlight, resizes in both directions, pers
 test("both pane dividers animate a double-click reset while manual sizing stays immediate", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openShell(page, "three-panes");
-  const left = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+  const left = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
   const leftShell = page.locator(".design-page-navigation");
   const leftPanel = leftShell.locator(".sidebar-shell-panel");
   const right = page.getByRole("separator", { name: "Resize right sidebar", exact: true });
@@ -182,7 +182,7 @@ test("reduced motion resets both panes instantly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openShell(page, "three-panes");
   for (const [name, selector, width] of [
-    ["Resize sidebar", ".design-page-navigation", "240px"],
+    ["调整侧栏宽度", ".design-page-navigation", "240px"],
     ["Resize right sidebar", ".design-page-aside", "320px"],
   ]) {
     const resize = page.getByRole("separator", { name, exact: true });

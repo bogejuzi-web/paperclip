@@ -88,8 +88,8 @@ test("full page uses the reviewed row contract and three default columns", async
   await expect(page.getByRole("button", { name: "Group tasks", exact: true })).toHaveCount(0);
   for (const link of await page.locator(".design-sidebar-navigation a").all()) await expect(link).toHaveCSS("font-size", "14px");
   await expect(page.locator(".design-sidebar-new-task")).toHaveCSS("font-size", "14px");
-  await expect(page.getByRole("button", { name: "Open account menu", exact: true })).toHaveCSS("font-size", "14px");
-  await expect(page.getByRole("button", { name: "Open account menu", exact: true }).locator('[data-slot="avatar-fallback"]')).toHaveText("R");
+  await expect(page.getByRole("button", { name: "打开账户菜单", exact: true })).toHaveCSS("font-size", "14px");
+  await expect(page.getByRole("button", { name: "打开账户菜单", exact: true }).locator('[data-slot="avatar-fallback"]')).toHaveText("R");
   const recentLinks = page.locator(".design-sidebar-recents a");
   await expect(recentLinks).toHaveCount(5);
   await expect(page.locator(".design-sidebar-recents").getByText("Recent Tasks", { exact: true })).toBeVisible();
@@ -122,7 +122,7 @@ test("full page uses the reviewed row contract and three default columns", async
   expect(geometry).toEqual({ mainX: 240, headerHeight: 60, toolbarHeight: 44, background: "rgb(26, 26, 26)", rowHeight: 44, titleSize: "14px", titleLeading: "16px", pageOverflow: false });
   await page.screenshot({ path: testInfo.outputPath("task-list-page.png"), fullPage: true });
   await page.locator(".design-sidebar").screenshot({ path: testInfo.outputPath("task-list-sidebar-paper.png") });
-  const resize = page.getByRole("separator", { name: "Resize sidebar", exact: true });
+  const resize = page.getByRole("separator", { name: "调整侧栏宽度", exact: true });
   await resize.press("ArrowRight");
   await expect(resize).toHaveAttribute("aria-valuenow", "256");
   await page.reload();
@@ -315,7 +315,7 @@ test("production organization switcher changes selection without leaking task fi
 
 test("production account menu fits profile, settings, Invite and theme actions", async ({ page }, testInfo) => {
   await openPage(page);
-  const trigger = page.getByRole("button", { name: "Open account menu", exact: true });
+  const trigger = page.getByRole("button", { name: "打开账户菜单", exact: true });
   await trigger.click();
   await expect(page.getByRole("link", { name: "View profile", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
@@ -345,7 +345,7 @@ test("organization, account, Views and Columns share the refreshed flyout appear
   await openPage(page);
   const scenarios = [
     { trigger: "Open Paperclip Storybook organization switcher", role: "menu", name: /organization switcher/, option: /Research Bureau/, optionRole: "menuitem", screenshot: "flyout-organizations" },
-    { trigger: "Open account menu", role: "dialog", name: "Account", option: "Settings", optionRole: "link", screenshot: "flyout-account" },
+    { trigger: "打开账户菜单", role: "dialog", name: "Account", option: "Settings", optionRole: "link", screenshot: "flyout-account" },
     // Radix names this menu from its trigger, so the accessible name changes with the selected view.
     { trigger: "Task view: All tasks", role: "menu", name: undefined, option: "Unread", optionRole: "menuitemradio", screenshot: "flyout-views" },
     { trigger: "Columns", role: "menu", name: "Columns", option: "Created by", optionRole: "menuitemcheckbox", screenshot: "flyout-columns" },
