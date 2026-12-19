@@ -683,7 +683,7 @@ function CompanyRootRedirect() {
   const home = useCompanyHomePath();
 
   if (!loading && home.error) {
-    return <QueryErrorState error={home.error} size="page" action="load your settings" onRetry={home.retry} />;
+    return <QueryErrorState error={home.error} size="page" action="加载设置" locale="zh-CN" onRetry={home.retry} />;
   }
   if (loading || !home.loaded) {
     return <PaperclipLoading />;

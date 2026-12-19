@@ -141,9 +141,11 @@ const NOT_RETRYABLE: ReadonlySet<ErrorKind> = new Set(["auth", "forbidden", "not
  */
 export function QueryErrorState({ error, size = "panel", action, onRetry, retrying = false, className, locale }: QueryErrorStateProps) {
   const onboardingZh = useOnboardingCopy();
-  const zh = onboardingZh || locale === "zh-CN";
   const kind = classifyError(error);
-  const { title, body } = describeError(error, { action, locale });
+  // Actions come from individual pages and may still be English. Keep their
+  // existing wording while localizing the shared, generated fallback copy.
+  const { title } = describeError(error, { action, locale: action ? locale : "zh-CN" });
+  const { body } = describeError(error, { locale: "zh-CN" });
   const displayedTitle = onboardingZh && !locale ? "加载失败" : title;
   const displayedBody = onboardingZh && !locale ? `无法加载：${body}` : body;
   const retryButton = onRetry && !NOT_RETRYABLE.has(kind) ? (
@@ -155,7 +157,7 @@ export function QueryErrorState({ error, size = "panel", action, onRetry, retryi
       disabled={retrying}
     >
       <RefreshCcw aria-hidden="true" className={cn(retrying && "animate-spin")} />
-      {retrying ? (zh ? "正在重试…" : "Retrying…") : (zh ? "重试" : "Retry")}
+      {retrying ? "正在重试…" : "重试"}
     </Button>
   ) : null;
 
@@ -207,7 +209,7 @@ export interface QueryPlaceholderProps {
 }
 
 /** A quiet placeholder for `loading` and `reconnecting`: it fills in by itself. */
-export function QueryPlaceholder({ size = "panel", label = "Loading", className }: QueryPlaceholderProps) {
+export function QueryPlaceholder({ size = "panel", label = "加载中", className }: QueryPlaceholderProps) {
   if (size === "page") {
     return (
       <div role="status" aria-busy="true" aria-label={label} data-query-view="placeholder" className={className}>
@@ -235,7 +237,7 @@ export function QueryPlaceholder({ size = "panel", label = "Loading", className 
 export function QueryStaleHint({ className }: { className?: string }) {
   return (
     <p role="status" data-query-view="stale" className={cn("text-xs text-muted-foreground", className)}>
-      Updating paused while reconnecting…
+      重新连接期间已暂停更新…
     </p>
   );
 }
@@ -277,7 +279,7 @@ export function QueryView<TData>({
     case "loading":
       return <>{loading ?? <QueryPlaceholder size={size} className={className} />}</>;
     case "reconnecting":
-      return <>{reconnecting ?? loading ?? <QueryPlaceholder size={size} label="Reconnecting" className={className} />}</>;
+      return <>{reconnecting ?? loading ?? <QueryPlaceholder size={size} label="正在重新连接" className={className} />}</>;
     case "error":
       if (view.errorKind === "not_found" && notFound !== undefined) return <>{notFound}</>;
       return (

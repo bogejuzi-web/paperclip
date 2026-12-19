@@ -11,7 +11,7 @@ import { useCompanyHomePath } from "@/hooks/useCompanyHomePath";
  */
 export function CompanyHomeRedirect() {
   const { path, loaded, error, retry } = useCompanyHomePath();
-  if (error) return <QueryErrorState error={error} size="page" action="load your settings" onRetry={retry} />;
+  if (error) return <QueryErrorState error={error} size="page" action="加载设置" locale="zh-CN" onRetry={retry} />;
   if (!loaded) return null;
   return <Navigate to={path} replace />;
 }
