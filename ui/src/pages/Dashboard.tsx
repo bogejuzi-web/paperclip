@@ -25,7 +25,7 @@ import { usePublishSharedQueryData, useSharedPollingQuery } from "../hooks/useSh
 
 import { ActivityRow } from "../components/ActivityRow";
 import { ActivityList } from "../components/ActivityList";
-import { timeAgo } from "../lib/timeAgo";
+import { timeAgoZh } from "../lib/timeAgo";
 import { cn, formatCents } from "../lib/utils";
 import { SHOW_TASK_PRIORITY_UI } from "../lib/ui-flags";
 import { Bot, CircleDot, DollarSign, ShieldCheck, LayoutDashboard, PauseCircle } from "lucide-react";
@@ -398,6 +398,7 @@ export function Dashboard() {
         size="page"
         error={dashboardView.error}
         action="加载仪表盘"
+        locale="zh-CN"
         onRetry={dashboardView.retry}
         retrying={dashboardView.isFetching}
       />
@@ -641,7 +642,7 @@ export function Dashboard() {
                               })()}
                             </span>
                             <span className="ml-auto w-(--dashboard-list-time-width) shrink-0 whitespace-nowrap text-right text-xs text-muted-foreground">
-                              {timeAgo(issue.updatedAt)}
+                              {timeAgoZh(issue.updatedAt)}
                             </span>
                           </span>
                         </span>

@@ -9,7 +9,8 @@ import { companiesApi } from "../api/companies";
 import { describeError } from "@/api/errors";
 import { queryKeys } from "../lib/queryKeys";
 import { QueryErrorState } from "../components/QueryView";
-import { formatCents, relativeTime } from "../lib/utils";
+import { formatCents } from "../lib/utils";
+import { timeAgoZh } from "../lib/timeAgo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -303,7 +304,7 @@ export function Companies() {
                 </div>
                 <div className="flex items-center gap-1.5 ml-auto">
                   <Calendar className="h-3.5 w-3.5" />
-                  <span>创建于 {relativeTime(company.createdAt)}</span>
+                  <span>创建于 {timeAgoZh(company.createdAt)}</span>
                 </div>
               </div>
 

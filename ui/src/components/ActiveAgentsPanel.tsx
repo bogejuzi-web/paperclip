@@ -8,7 +8,8 @@ import type { TranscriptEntry } from "../adapters";
 import { issuesApi } from "../api/issues";
 import { collectCachedIssuesById } from "../lib/cached-issues";
 import { queryKeys } from "../lib/queryKeys";
-import { cn, relativeTime } from "../lib/utils";
+import { cn } from "../lib/utils";
+import { timeAgoZh } from "../lib/timeAgo";
 import { Clock3 } from "lucide-react";
 import { StatusGlyph } from "./StatusGlyph";
 import { RunChatSurface } from "./RunChatSurface";
@@ -256,8 +257,8 @@ export const AgentRunCard = memo(function AgentRunCard({
   const statusLabel = runStatusLabels[run.status] ?? run.status.replace(/[_-]/g, " ");
   const runUrl = `/agents/${run.agentId}/runs/${run.id}`;
   const timestamp = run.finishedAt
-    ? `完成于 ${relativeTime(run.finishedAt)}`
-    : run.startedAt ? `开始于 ${relativeTime(run.startedAt)}` : `排队于 ${relativeTime(run.createdAt)}`;
+    ? `${timeAgoZh(run.finishedAt)}完成`
+    : run.startedAt ? `${timeAgoZh(run.startedAt)}开始` : `${timeAgoZh(run.createdAt)}排队`;
   const taskStatus = issue?.status === "in_review" && issue.externalConversationState === "waiting" ? "idle" : issue?.status ?? "backlog";
   const taskTitle = issue?.title ?? (issueLoadFailed ? "任务不可用" : "正在加载任务…");
 

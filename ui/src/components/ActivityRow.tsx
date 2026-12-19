@@ -3,7 +3,7 @@ import { Link } from "@/lib/router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { deriveInitials } from "./Identity";
 import { IssueReferenceActivitySummary } from "./IssueReferenceActivitySummary";
-import { timeAgo } from "../lib/timeAgo";
+import { timeAgoZh } from "../lib/timeAgo";
 import { cn } from "../lib/utils";
 import { formatActivityVerb } from "../lib/activity-format";
 import { deriveProjectUrlKey, type ActivityEvent, type Agent } from "@paperclipai/shared";
@@ -96,7 +96,7 @@ export function ActivityRow({ event, agentMap, userProfileMap, entityNameMap, en
           </div>
           <div className="flex min-h-6 min-w-0 items-center @xl:contents">
             <span className="ml-auto w-(--dashboard-list-time-width) shrink-0 whitespace-nowrap text-right text-xs text-muted-foreground">
-              {timeAgo(event.createdAt)}
+              {timeAgoZh(event.createdAt)}
             </span>
           </div>
         </div>
@@ -150,7 +150,7 @@ function RefreshedActivityRow({ event, avatar, actorName, verb, subject, identif
     </span>
     <span data-slot="task-row-trailing" className="ml-auto flex shrink-0 items-center">
       {identifier ? <span data-slot="task-row-identifier" data-marquee-cell="identifier" className="shrink-0 text-right text-muted-foreground"><CellMarquee cell="identifier">{identifier}</CellMarquee></span> : null}
-      <span data-slot="task-row-timestamp" data-marquee-cell="timestamp" className="shrink-0 text-right text-muted-foreground"><CellMarquee cell="timestamp">{timeAgo(event.createdAt)}</CellMarquee></span>
+      <span data-slot="task-row-timestamp" data-marquee-cell="timestamp" className="shrink-0 text-right text-muted-foreground"><CellMarquee cell="timestamp">{timeAgoZh(event.createdAt)}</CellMarquee></span>
     </span>
   </>;
   return <HoveredCellContext.Provider value={hoveredCell}>

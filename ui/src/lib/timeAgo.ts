@@ -4,6 +4,17 @@ const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 
+/** Localized relative time for Chinese product surfaces. */
+export function timeAgoZh(date: Date | string): string {
+  const seconds = Math.round((Date.now() - new Date(date).getTime()) / 1000);
+  if (seconds < MINUTE) return "刚刚";
+  if (seconds < HOUR) return `${Math.floor(seconds / MINUTE)} 分钟前`;
+  if (seconds < DAY) return `${Math.floor(seconds / HOUR)} 小时前`;
+  if (seconds < WEEK) return `${Math.floor(seconds / DAY)} 天前`;
+  if (seconds < MONTH) return `${Math.floor(seconds / WEEK)} 周前`;
+  return `${Math.floor(seconds / MONTH)} 个月前`;
+}
+
 export function timeAgo(date: Date | string): string {
   const now = Date.now();
   const then = new Date(date).getTime();
