@@ -90,7 +90,7 @@ export function Org() {
   const { setBreadcrumbs } = useBreadcrumbs();
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Org Chart" }]);
+    setBreadcrumbs([{ label: "组织架构" }]);
   }, [setBreadcrumbs]);
 
   const orgQuery = useQuery({
@@ -102,7 +102,7 @@ export function Org() {
   const orgView = useQueryView(orgQuery);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={GitBranch} message="Select an organization to view org chart." />;
+    return <EmptyState icon={GitBranch} message="请选择组织以查看组织架构。" />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -115,7 +115,8 @@ export function Org() {
       <QueryErrorState
         size="page"
         error={orgView.error}
-        action="load the org chart"
+        action="加载组织架构"
+        locale="zh-CN"
         onRetry={orgView.retry}
         retrying={orgView.isFetching}
       />
@@ -127,7 +128,7 @@ export function Org() {
       {data && data.length === 0 && (
         <EmptyState
           icon={GitBranch}
-          message="No agents in the organization. Create agents to build your org chart."
+          message="组织中没有智能体。请创建智能体以建立组织架构。"
         />
       )}
 

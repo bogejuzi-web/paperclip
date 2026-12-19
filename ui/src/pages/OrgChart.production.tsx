@@ -207,7 +207,7 @@ export function OrgChart() {
   }, [agents]);
 
   useEffect(() => {
-    setBreadcrumbs([{ label: "Org Chart" }]);
+    setBreadcrumbs([{ label: "组织架构" }]);
   }, [setBreadcrumbs]);
 
   // Layout computation
@@ -442,7 +442,7 @@ export function OrgChart() {
   }, [pan, zoom]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Network} message="Select a company to view the org chart." />;
+    return <EmptyState icon={Network} message="请选择组织以查看组织架构。" />;
   }
 
   // Keep a loaded chart on screen through a failed refetch; only a real
@@ -456,7 +456,8 @@ export function OrgChart() {
       <QueryErrorState
         size="page"
         error={orgTreeView.error}
-        action="load the org chart"
+        action="加载组织架构"
+        locale="zh-CN"
         onRetry={orgTreeView.retry}
         retrying={orgTreeView.isFetching}
       />
@@ -464,7 +465,7 @@ export function OrgChart() {
   }
 
   if (orgTree && orgTree.length === 0) {
-    return <EmptyState icon={Network} message="No organizational hierarchy defined." />;
+    return <EmptyState icon={Network} message="尚未定义组织架构。" />;
   }
 
   return (
@@ -474,7 +475,7 @@ export function OrgChart() {
           <Link to="/company/import">
             <Button variant="outline" size="sm">
               <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Import company
+              导入组织
             </Button>
           </Link>
         )}
@@ -482,7 +483,7 @@ export function OrgChart() {
           <Link to="/company/export">
             <Button variant="outline" size="sm">
               <Download className="mr-1.5 h-3.5 w-3.5" />
-              Export company
+              导出组织
             </Button>
           </Link>
         )}
@@ -519,8 +520,8 @@ export function OrgChart() {
                 });
               }
             }}
-            title="Zoom in"
-            aria-label="Zoom in"
+            title="放大"
+            aria-label="放大"
           >
             <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
@@ -535,16 +536,16 @@ export function OrgChart() {
                 });
               }
             }}
-            title="Zoom out"
-            aria-label="Zoom out"
+            title="缩小"
+            aria-label="缩小"
           >
             <Minus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
           <button
             className="flex size-9 items-center justify-center rounded border border-border bg-background text-(length:--text-nano) transition-colors hover:bg-accent sm:size-7"
             onClick={fitToScreen}
-            title="Fit to screen"
-            aria-label="Fit chart to screen"
+            title="适应屏幕"
+            aria-label="将组织架构适应屏幕"
           >
             <Maximize2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
