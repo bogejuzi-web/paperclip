@@ -2482,7 +2482,7 @@ each task to its actual HTTP creation response ID, since its generated title may
 change during execution. The provider-free `tests/e2e/runner-task-creation.spec.ts`
 regression verifies assignee, project, and all three work modes with paused agents.
 Explicit title-preservation and strict native permission cases use Search’s
-“Create task from this query” action to expose the normal title field, and verify
+“Create task from this query” / “根据搜索内容创建任务” action to expose the normal title field, and verify
 that the creation response preserves it with `titleNeedsGeneration: false`.
 This keeps automatic title naming from introducing an unrelated permission
 request before the tested native write. Permission policy, provider prompts,

@@ -64,7 +64,7 @@ export async function createTaskThroughUi(input: {
     ? `/${encodeURIComponent(input.issuePrefix)}/search?scope=issues&q=${encodeURIComponent(`"${input.title}"`)}`
     : `/${encodeURIComponent(input.issuePrefix)}/issues`;
   const newTask = input.requireExplicitTitle
-    ? input.page.getByRole("button", { name: "Create task from this query", exact: true })
+    ? input.page.getByRole("button", { name: /^(?:Create task from this query|根据搜索内容创建任务)$/ })
     : input.page.getByRole("button", { name: /^New task$/i }).first();
   let bootstrapError: unknown;
   for (let bootstrapAttempt = 1; bootstrapAttempt <= 3; bootstrapAttempt += 1) {

@@ -28,7 +28,7 @@ test("task creation reopens the saved task while an unrelated resource is still 
       return route.fulfill({ status: 204 });
     }
     const body = path === "/QA/search"
-      ? `<button onclick="document.querySelector('dialog').showModal()">Create task from this query</button>
+      ? `<button onclick="document.querySelector('dialog').showModal()">根据搜索内容创建任务</button>
         <dialog aria-label="New task"><input aria-label="Task title"><textarea aria-label="editable markdown"></textarea>
         <button onclick="document.querySelector('#assignees').hidden=false">Select assignee</button>
         <div id="assignees" hidden><input type="search" aria-label="Search assignees">
@@ -40,7 +40,7 @@ test("task creation reopens the saved task while an unrelated resource is still 
         : `<main id="main-content"><header data-testid="issue-detail-header"><h2>${title}</h2></header>
           <p>${prompt}</p><img src="/background.png" alt=""></main>`;
     if (path === "/QA/issues/QA-1") detailLoads++;
-    return route.fulfill({ contentType: "text/html", body });
+    return route.fulfill({ contentType: "text/html; charset=utf-8", body });
   });
   const context = { page, company: { id: issue.companyId, issuePrefix: "QA" }, user: { id: "owner" },
     api: { origin, get: async (path: string) => path.endsWith("/runs") ? [] : issue },
