@@ -18,6 +18,14 @@ import { QueryErrorState } from "../components/QueryView";
 
 type AuthMode = "sign_in" | "sign_up";
 
+function authErrorDetail(error: unknown): unknown {
+  if (!(error instanceof AuthApiError)) return error;
+  const serverMessage = authErrorServerMessage(error.body);
+  return !serverMessage || isRawErrorCode(serverMessage)
+    ? { status: error.status, code: error.code, body: error.body }
+    : error;
+}
+
 export function AuthPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -81,11 +89,7 @@ export function AuthPage() {
       navigate(nextPath, { replace: true });
     },
     onError: (err) => {
-      const serverMessage = err instanceof AuthApiError ? authErrorServerMessage(err.body) : null;
-      const detail = err instanceof AuthApiError && (!serverMessage || isRawErrorCode(serverMessage))
-        ? { status: err.status, code: err.code, body: err.body }
-        : err;
-      setError(`${mode === "sign_in" ? "登录失败" : "创建账户失败"}：${describeError(detail, { locale: "zh-CN" }).body}`);
+      setError(`${mode === "sign_in" ? "登录失败" : "创建账户失败"}：${describeError(authErrorDetail(err), { locale: "zh-CN" }).body}`);
     },
   });
 
@@ -107,7 +111,7 @@ export function AuthPage() {
       <QueryErrorState
         size="panel"
         className="p-6"
-        error={bootError}
+        error={authErrorDetail(bootError)}
         action="检查登录状态"
         locale="zh-CN"
         onRetry={() => {

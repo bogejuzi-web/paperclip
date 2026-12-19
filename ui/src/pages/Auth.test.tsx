@@ -163,6 +163,14 @@ describe("AuthPage", () => {
     await act(() => root.unmount());
   });
 
+  it("shows Chinese fallback copy when session startup fails without a readable message", async () => {
+    getSessionMock.mockRejectedValue(new AuthApiError("An unexpected error occurred. Please try again.", 500, null));
+    const { root } = await mount();
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("发生意外错误，请重试。"));
+    expect(container.querySelector("form")).toBeNull();
+    await act(() => root.unmount());
+  });
+
   it("offers a manual Cloud retry after the automatic recovery limit", async () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: "https://my.paperclip.app", stackSlug: "team" } });
     beginCloudSignInMock.mockReturnValue(false);
