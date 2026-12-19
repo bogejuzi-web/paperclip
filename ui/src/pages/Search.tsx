@@ -898,14 +898,10 @@ function SearchTabContent({
       <div className="flex items-center justify-between py-2 text-(length:--text-micro) uppercase tracking-wide text-muted-foreground">
         <span>
           {allMatchTotal > totalResults
-            ? `${totalResults} of ${allMatchTotal} results`
-            : totalResults === 1
-              ? "1 result"
-              : `${totalResults} results`}
-          {` · sorted by ${sortLabel}`}
-          {activeFilterCount > 0
-            ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
-            : ""}
+            ? `${allMatchTotal} 条结果中显示 ${totalResults} 条`
+            : `${totalResults} 条结果`}
+          {` · 按${sortLabel}排序`}
+          {activeFilterCount > 0 ? ` · 已启用 ${activeFilterCount} 个筛选条件` : ""}
         </span>
         {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">正在更新…</span> : null}
       </div>
