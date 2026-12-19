@@ -212,7 +212,7 @@ describe("Dashboard and ActiveAgentsPanel waterfall elimination", () => {
     );
 
     // Titles & identifiers render immediately from cache even while summaries request is pending!
-    expect(container.textContent).not.toContain("Loading task…");
+    expect(container.textContent).not.toContain("正在加载任务…");
     expect(container.textContent).toContain("Cached first task");
     expect(container.textContent).toContain("ACME-101");
     expect(container.textContent).toContain("Cached fourth task");
@@ -460,11 +460,11 @@ describe("Dashboard and ActiveAgentsPanel waterfall elimination", () => {
 
     await vi.waitFor(() => {
       expect(container.textContent).toContain("Visible task");
-      expect(container.textContent).toContain("Task unavailable");
+      expect(container.textContent).toContain("任务不可用");
     });
     expect(container.textContent).not.toContain("Revoked secret task");
     expect(container.textContent).not.toContain("ACME-SECRET");
-    expect(container.textContent).not.toContain("Loading task…");
+    expect(container.textContent).not.toContain("正在加载任务…");
   });
 
   it("bounds cache scans across hundreds of tasks in multiple cached lists and summary batches and performs zero extra scans on unchanged rerenders", async () => {
