@@ -146,7 +146,7 @@ export function Sidebar() {
             label="收件箱"
             icon={Inbox}
             badge={inboxBadge.inbox}
-            badgeLabel="unread"
+            badgeLabel="未读"
             badgeTone={inboxBadge.failedRuns > 0 ? "danger" : "default"}
             alert={inboxBadge.failedRuns > 0}
           />
@@ -156,7 +156,7 @@ export function Sidebar() {
               label="决策"
               icon={ListChecks}
               badge={attentionCount}
-              badgeLabel="decisions"
+              badgeLabel="决策"
             />
           ) : null}
           {showStatusCards ? (

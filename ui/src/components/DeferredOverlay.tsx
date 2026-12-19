@@ -14,11 +14,11 @@ interface DeferredOverlayProps {
 function OverlayNotice({ title, onClose, failed = false }: Pick<DeferredOverlayProps, "title" | "onClose"> & { failed?: boolean }) {
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent showCloseButton={false} aria-describedby={undefined}>
-      <DialogTitle>{failed ? `Couldn't open ${title.toLowerCase()}` : `Loading ${title.toLowerCase()}…`}</DialogTitle>
+      <DialogTitle>{failed ? `无法打开${title}` : `正在加载${title}…`}</DialogTitle>
       {failed
-        ? <p className="text-sm text-muted-foreground">Close this window to keep working. Reload the page before trying again.</p>
+        ? <p className="text-sm text-muted-foreground">关闭此窗口以继续操作。请刷新页面后重试。</p>
         : <PaperclipLoading className="min-h-0" />}
-      <div className="flex justify-end"><Button variant="outline" onClick={onClose}>{failed ? "Close" : "Cancel"}</Button></div>
+      <div className="flex justify-end"><Button variant="outline" onClick={onClose}>{failed ? "关闭" : "取消"}</Button></div>
     </DialogContent>
   </Dialog>;
 }

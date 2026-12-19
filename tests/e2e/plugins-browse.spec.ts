@@ -4,19 +4,19 @@ test("Plugins is pinned on first visit and remembers unpinning and re-pinning", 
   const response = await request.post("/api/companies", { data: { name: `plugin pins ${Date.now()}` } });
   expect(response.ok()).toBe(true);
   const company = await response.json();
-  const navigation = page.getByRole("navigation", { name: "Workspace navigation" });
-  const plugins = navigation.getByRole("link", { name: "Plugins", exact: true });
+  const navigation = page.getByRole("navigation", { name: "工作区导航" });
+  const plugins = navigation.getByRole("link", { name: "插件", exact: true });
   try {
     await page.goto(`/${company.issuePrefix}/issues`);
     await expect(plugins).toBeVisible();
     await expect(plugins).toHaveAttribute("href", `/${company.issuePrefix}/apps`);
     await plugins.hover();
-    await navigation.getByRole("button", { name: "Unpin Plugins" }).click();
+    await navigation.getByRole("button", { name: "取消固定 插件" }).click();
     await expect(plugins).toHaveCount(0);
 
     await page.reload();
-    await navigation.getByRole("button", { name: "More workspace pages" }).click();
-    const pin = page.getByRole("button", { name: "Pin Plugins", exact: true });
+    await navigation.getByRole("button", { name: "更多工作区页面" }).click();
+    const pin = page.getByRole("button", { name: "固定 插件", exact: true });
     await expect(pin).toBeEnabled();
     await expect(plugins).toHaveCount(0);
     await pin.click();
@@ -52,7 +52,7 @@ test("browse shows capped category blocks that open a full category page", async
     await expect(page.getByRole("radio", { name: "All", exact: true })).toHaveCount(0);
 
     // The Categories list has no counts and opens the same pages.
-    await page.getByRole("button", { name: "Plugins", exact: true }).click();
+    await page.getByRole("button", { name: "插件", exact: true }).click();
     const categories = page.getByRole("navigation", { name: "Categories" });
     await expect(categories.getByRole("button", { name: "Commerce", exact: true })).toBeVisible();
     await categories.getByRole("button", { name: "Commerce", exact: true }).click();

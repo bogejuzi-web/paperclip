@@ -221,7 +221,7 @@ export function SidebarAccountMenu({
                     href={`https://github.com/paperclipai/paperclip/commit/${stagingCommit}`}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`View commit ${stagingCommit} on GitHub`}
+                    aria-label={`在 GitHub 上查看提交 ${stagingCommit}`}
                     title={stagingCommit}
                   >
                     SHA {stagingCommit.slice(0, 7)}

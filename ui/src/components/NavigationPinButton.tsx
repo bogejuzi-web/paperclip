@@ -14,13 +14,13 @@ interface NavigationPinButtonProps {
 export function NavigationPinButton({ pinKey, label, pins, className }: NavigationPinButtonProps) {
   const pinned = pins.keys.has(pinKey);
   const Icon = pinned ? PinOff : Pin;
-  const action = `${pinned ? "Unpin" : "Pin"} ${label}`;
+  const action = `${pinned ? "取消固定" : "固定"} ${label}`;
 
   return (
     <button
       type="button"
       aria-label={action}
-      title={`${action} ${pinned ? "from" : "to"} sidebar`}
+      title={`${action}${pinned ? "（从侧栏）" : "到侧栏"}`}
       aria-pressed={pinned}
       disabled={!pins.canPin}
       onClick={(event) => {

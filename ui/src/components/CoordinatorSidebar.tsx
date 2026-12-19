@@ -49,7 +49,7 @@ const moreDestinations = [
   { label: "仪表盘", to: "/dashboard", icon: LayoutDashboard },
   { label: "项目", to: "/projects", icon: Folder },
   { label: "例行任务", to: "/routines", icon: Repeat },
-  { label: "制品", to: "/artifacts", icon: Boxes },
+  { label: "产物", to: "/artifacts", icon: Boxes },
   { label: "智能体", to: "/agents/all", icon: Network },
   { label: "技能", to: "/skills", icon: Boxes },
   { label: "插件", to: "/apps", icon: Unplug },

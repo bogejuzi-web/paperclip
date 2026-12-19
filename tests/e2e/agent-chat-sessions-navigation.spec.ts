@@ -279,7 +279,7 @@ test("chat list row kebab menu sits left of the pin and opens the agent configur
 
     await betaPinButton.click();
     const betaUnpinButton = nav.getByRole("button", { name: "Unpin Beta", exact: true });
-    const betaReorderButton = nav.getByRole("button", { name: "Reorder pinned Beta", exact: true });
+    const betaReorderButton = nav.getByRole("button", { name: "调整已固定的 Beta 的顺序", exact: true });
     await betaLink.hover();
     await expect(betaUnpinButton).toBeVisible();
     await expect(betaReorderButton).toBeVisible();

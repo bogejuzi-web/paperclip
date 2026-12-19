@@ -291,12 +291,12 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
 
     renderSidebar("/PAP/projects/alpha");
 
-    expect(container.querySelector('button[aria-label="Unpin Codie"]')).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Mayer"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Codie"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Mayer"]')).toBeTruthy();
     expect(
-      container.querySelector('button[aria-label="Unpin Set up hourly pull request follow-ups"]'),
+      container.querySelector('button[aria-label="取消固定 Set up hourly pull request follow-ups"]'),
     ).toBeTruthy();
-    expect(container.querySelector('button[aria-label="Unpin Alpha Project"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Alpha Project"]')).toBeTruthy();
 
     const recentsBefore = recentsText();
     expect(recentsBefore).not.toContain("Codie");
@@ -306,17 +306,17 @@ describe("CoordinatorSidebar pinned and recents deduplication", () => {
     expect(recentsBefore).toContain("Speko");
     expect(recentsBefore).toContain("Investigate and fix failed tests");
 
-    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="Unpin Codie"]')!;
+    const unpinCodie = container.querySelector<HTMLButtonElement>('button[aria-label="取消固定 Codie"]')!;
     act(() => {
       unpinCodie.click();
     });
     expect(recentsText()).toContain("Codie");
 
-    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="Pin Speko"]')!;
+    const pinSpeko = container.querySelector<HTMLButtonElement>('button[aria-label="固定 Speko"]')!;
     act(() => {
       pinSpeko.click();
     });
-    expect(container.querySelector('button[aria-label="Unpin Speko"]')).toBeTruthy();
+    expect(container.querySelector('button[aria-label="取消固定 Speko"]')).toBeTruthy();
     expect(recentsText()).not.toContain("Speko");
   });
 
