@@ -140,6 +140,15 @@ describe("isConnectivityError", () => {
 describe("describeError", () => {
   const rawCode = /\b[a-z]+(?:_[a-z]+)+\b|\b[A-Z]+_[A-Z]+\b/;
 
+  it("localizes product error copy while retaining readable server details", () => {
+    expect(describeError(apiError(503, { error: "tenant_app_unavailable" }), { locale: "zh-CN" }))
+      .toMatchObject({ title: "正在重新连接 Paperclip", body: "Paperclip 正在重启或更新，请稍后重试。" });
+    expect(describeError(apiError(400, { message: "Provider detail: retry later" }), { locale: "zh-CN" }))
+      .toMatchObject({ title: "请检查输入", body: "Provider detail: retry later" });
+    expect(describeError(undefined, { locale: "zh-CN", action: "检查登录状态" }))
+      .toMatchObject({ title: "无法检查登录状态", body: "发生意外错误，请重试。" });
+  });
+
   it("never returns a raw code", () => {
     const errors = [
       apiError(503, { error: "tenant_app_unavailable" }),

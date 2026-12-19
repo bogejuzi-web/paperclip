@@ -63,6 +63,6 @@ for (const cloudOrigin of ["https://my.paperclip.app", "https://my-staging.paper
 test("self-hosted auth still shows the instance sign-in form", async ({ page }) => {
   await page.route("**/api/auth/get-session", (route) => route.fulfill({ status: 401, json: { error: "User authentication required" } }));
   await page.goto("/auth");
-  await expect(page.getByRole("heading", { name: "Sign in to Paperclip", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "登录 Paperclip", exact: true })).toBeVisible();
+  await expect(page.getByLabel("密码", { exact: true })).toBeVisible();
 });

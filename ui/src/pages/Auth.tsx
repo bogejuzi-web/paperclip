@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "@/lib/router";
-import { authApi } from "../api/auth";
+import { AuthApiError, authApi, authErrorServerMessage } from "../api/auth";
 import { healthApi } from "../api/health";
-import { describeError } from "../api/errors";
+import { describeError, isRawErrorCode } from "../api/errors";
 import { CloudSignIn } from "@/components/CloudSignIn";
 import { clearCloudSignInAttempt } from "@/lib/cloud-sign-in";
 import { tenantSignInReturnPath } from "@/lib/cloudLinks";
@@ -14,7 +14,7 @@ import { AsciiArtAnimation } from "@/components/AsciiArtAnimation";
 import { PaperclipLoading } from "@/components/AnimatedPaperclipIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PaperclipLockup } from "../components/PaperclipLockup";
-import { QueryErrorState, useQueryView } from "../components/QueryView";
+import { QueryErrorState } from "../components/QueryView";
 
 type AuthMode = "sign_in" | "sign_up";
 
@@ -81,7 +81,11 @@ export function AuthPage() {
       navigate(nextPath, { replace: true });
     },
     onError: (err) => {
-      setError(describeError(err).body);
+      const serverMessage = err instanceof AuthApiError ? authErrorServerMessage(err.body) : null;
+      const detail = err instanceof AuthApiError && (!serverMessage || isRawErrorCode(serverMessage))
+        ? { status: err.status, code: err.code, body: err.body }
+        : err;
+      setError(`${mode === "sign_in" ? "登录失败" : "创建账户失败"}：${describeError(detail, { locale: "zh-CN" }).body}`);
     },
   });
 
@@ -93,7 +97,7 @@ export function AuthPage() {
   if (healthQuery.isLoading || isSessionLoading || session) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
-        <PaperclipLoading className="min-h-0" />
+        <PaperclipLoading className="min-h-0" label="加载中…" />
       </div>
     );
   }
@@ -104,7 +108,8 @@ export function AuthPage() {
         size="panel"
         className="p-6"
         error={bootError}
-        action="check sign-in"
+        action="检查登录状态"
+        locale="zh-CN"
         onRetry={() => {
           void healthQuery.refetch();
           void sessionQuery.refetch();
@@ -121,7 +126,7 @@ export function AuthPage() {
   return (
     <div className="fixed inset-0 flex bg-background">
       <div className="absolute top-4 right-4 z-10">
-        <ThemeToggle />
+        <ThemeToggle labels={{ light: "切换至浅色模式", dark: "切换至深色模式" }} />
       </div>
       {/* Left half — form */}
       <div className="w-full md:w-1/2 flex flex-col overflow-y-auto">
@@ -131,12 +136,12 @@ export function AuthPage() {
           </div>
 
           <h1 className="text-xl font-semibold">
-            {mode === "sign_in" ? "Sign in to Paperclip" : "Create your Paperclip account"}
+            {mode === "sign_in" ? "登录 Paperclip" : "创建 Paperclip 账户"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign_in"
-              ? "Use your email and password to access this instance."
-              : "Create an account for this instance. Email confirmation is not required in v1."}
+              ? "使用邮箱和密码登录此实例。"
+              : "为此实例创建账户。当前版本无需验证邮箱。"}
           </p>
 
           <form
@@ -147,7 +152,7 @@ export function AuthPage() {
               event.preventDefault();
               if (mutation.isPending) return;
               if (!canSubmit) {
-                setError("Please fill in all required fields.");
+                setError("请填写所有必填项。");
                 return;
               }
               mutation.mutate();
@@ -155,7 +160,7 @@ export function AuthPage() {
           >
             {mode === "sign_up" && (
               <div>
-                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">Name</label>
+                <label htmlFor="name" className="text-xs text-muted-foreground mb-1 block">姓名</label>
                 <input
                   id="name"
                   name="name"
@@ -172,7 +177,7 @@ export function AuthPage() {
               </div>
             )}
             <div>
-              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">Email</label>
+              <label htmlFor="email" className="text-xs text-muted-foreground mb-1 block">邮箱</label>
               <input
                 id="email"
                 name="email"
@@ -189,7 +194,7 @@ export function AuthPage() {
               />
             </div>
             <div>
-              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">Password</label>
+              <label htmlFor="password" className="text-xs text-muted-foreground mb-1 block">密码</label>
               <input
                 id="password"
                 name="password"
@@ -216,15 +221,15 @@ export function AuthPage() {
               className={`w-full ${!canSubmit && !mutation.isPending ? "opacity-50" : ""}`}
             >
               {mutation.isPending
-                ? "Working…"
+                ? "处理中…"
                 : mode === "sign_in"
-                  ? "Sign In"
-                  : "Create Account"}
+                  ? "登录"
+                  : "创建账户"}
             </Button>
           </form>
 
           <div className="mt-5 text-sm text-muted-foreground">
-            {mode === "sign_in" ? "Need an account?" : "Already have an account?"}{" "}
+            {mode === "sign_in" ? "还没有账户？" : "已有账户？"}{" "}
             <button
               type="button"
               className="font-medium text-foreground underline underline-offset-2"
@@ -233,7 +238,7 @@ export function AuthPage() {
                 setMode(mode === "sign_in" ? "sign_up" : "sign_in");
               }}
             >
-              {mode === "sign_in" ? "Create one" : "Sign in"}
+              {mode === "sign_in" ? "创建账户" : "登录"}
             </button>
           </div>
         </div>

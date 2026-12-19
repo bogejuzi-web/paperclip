@@ -39,6 +39,7 @@ export interface ErrorDescription {
 export interface DescribeErrorOptions {
   /** What the user was doing, as a verb phrase: "save the comment". */
   action?: string;
+  locale?: "zh-CN";
 }
 
 /** HTTP statuses that mean "the server or a proxy will likely recover". */
@@ -132,6 +133,24 @@ const KIND_COPY: Record<ErrorKind, { title: string; body: string }> = {
   invalid: { title: "Check your input", body: "Some details aren’t valid. Review them and try again." },
   aborted: { title: "Cancelled", body: "The request was cancelled." },
   unknown: { title: "Something went wrong", body: "An unexpected error occurred. Please try again." },
+};
+
+const ZH_KIND_COPY: Record<ErrorKind, { title: string; body: string }> = {
+  transient: { title: "连接中断", body: "Paperclip 暂时不可用，请稍后重试。" },
+  auth: { title: "登录已失效", body: "登录状态已失效，请重新登录。" },
+  forbidden: { title: "没有权限", body: "你没有权限执行此操作。" },
+  not_found: { title: "未找到", body: "该内容不存在或已被移动。" },
+  conflict: { title: "内容已更改", body: "内容已发生变化，请刷新后重试。" },
+  invalid: { title: "请检查输入", body: "部分信息无效，请检查后重试。" },
+  aborted: { title: "已取消", body: "请求已取消。" },
+  unknown: { title: "发生错误", body: "发生意外错误，请重试。" },
+};
+
+const ZH_CODE_COPY: Record<string, { title: string; body: string }> = {
+  tenant_app_unavailable: { title: "正在重新连接 Paperclip", body: "Paperclip 正在重启或更新，请稍后重试。" },
+  tenant_app_starting: { title: "Paperclip 正在启动", body: "Paperclip 正在启动，请稍后重试。" },
+  WORKER_UNAVAILABLE: { title: "插件不可用", body: "插件正在重启，请稍后重试。" },
+  TIMEOUT: { title: "请求超时", body: "响应时间过长，请稍后重试。" },
 };
 
 /** Copy for a specific code or kind, for callers that build their own messages. */
@@ -339,8 +358,9 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
   const retryable = isStructuredUpstreamBadGateway(err)
     ? isRetryableUpstreamBadGateway(err)
     : (kind === "transient" || kind === "unknown");
-  const coded = errorCodes(err).map((code) => CODE_COPY[code]).find(Boolean);
-  const fallback = KIND_COPY[kind];
+  const codedKey = errorCodes(err).find((code) => CODE_COPY[code]);
+  const coded = codedKey ? (options.locale === "zh-CN" ? ZH_CODE_COPY[codedKey] ?? CODE_COPY[codedKey] : CODE_COPY[codedKey]) : undefined;
+  const fallback = options.locale === "zh-CN" ? ZH_KIND_COPY[kind] : KIND_COPY[kind];
 
   let body: string;
   if (coded) body = coded.body;
@@ -348,7 +368,7 @@ export function describeError(err: unknown, options: DescribeErrorOptions = {}):
   else body = readableServerMessage(err) ?? fallback.body;
 
   const title = options.action && kind !== "transient"
-    ? `Couldn't ${options.action}`
+    ? (options.locale === "zh-CN" ? `无法${options.action}` : `Couldn't ${options.action}`)
     : (coded?.title ?? fallback.title);
   return { title, body, retryable };
 }

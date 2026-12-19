@@ -39,7 +39,7 @@ async function signIn(page: Page) {
 
   await page.locator('input[type="email"]').fill(ADMIN_EMAIL);
   await page.locator('input[type="password"]').fill(ADMIN_PASSWORD);
-  await page.getByRole("button", { name: "Sign In" }).click();
+  await page.getByRole("button", { name: "登录" }).click();
 
   await expect(page).not.toHaveURL(/\/auth/, { timeout: 20_000 });
 }

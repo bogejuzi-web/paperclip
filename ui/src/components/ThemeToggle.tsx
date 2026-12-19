@@ -25,6 +25,7 @@ interface ThemeToggleProps {
    * this to dismiss the menu once the user has acted.
    */
   onAfterToggle?: () => void;
+  labels?: { light: string; dark: string };
 }
 
 const MENU_ACTION_DESCRIPTION = "Toggle the app appearance.";
@@ -34,10 +35,10 @@ const MENU_ACTION_DESCRIPTION = "Toggle the app appearance.";
  * the in-app account menu render through this component so the label,
  * icon, and toggle behaviour stay in sync as the theme model evolves.
  */
-export function ThemeToggle({ className, variant = "icon", onAfterToggle }: ThemeToggleProps) {
+export function ThemeToggle({ className, variant = "icon", onAfterToggle, labels }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label = isDark ? labels?.light ?? "Switch to light mode" : labels?.dark ?? "Switch to dark mode";
   const Icon = isDark ? Sun : Moon;
 
   function handleClick() {

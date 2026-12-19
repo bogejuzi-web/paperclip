@@ -129,6 +129,7 @@ export interface QueryErrorStateProps {
   /** Disables the Retry button while a retry is in flight. */
   retrying?: boolean;
   className?: string;
+  locale?: "zh-CN";
 }
 
 /** Errors a retry cannot fix: the Retry button is left out. */
@@ -138,12 +139,13 @@ const NOT_RETRYABLE: ReadonlySet<ErrorKind> = new Set(["auth", "forbidden", "not
  * The standard presentation of a non-transient query error: readable copy
  * from `describeError` and a Retry button. Never renders a raw error code.
  */
-export function QueryErrorState({ error, size = "panel", action, onRetry, retrying = false, className }: QueryErrorStateProps) {
-  const zh = useOnboardingCopy();
+export function QueryErrorState({ error, size = "panel", action, onRetry, retrying = false, className, locale }: QueryErrorStateProps) {
+  const onboardingZh = useOnboardingCopy();
+  const zh = onboardingZh || locale === "zh-CN";
   const kind = classifyError(error);
-  const { title, body } = describeError(error, { action });
-  const displayedTitle = zh ? "加载失败" : title;
-  const displayedBody = zh ? `无法加载：${body}` : body;
+  const { title, body } = describeError(error, { action, locale });
+  const displayedTitle = onboardingZh && !locale ? "加载失败" : title;
+  const displayedBody = onboardingZh && !locale ? `无法加载：${body}` : body;
   const retryButton = onRetry && !NOT_RETRYABLE.has(kind) ? (
     <Button
       type="button"

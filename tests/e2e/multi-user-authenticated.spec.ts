@@ -90,13 +90,13 @@ function createBootstrapInvite() {
 
 async function signUp(page: Page, user: HumanUser) {
   await page.goto(`${BASE}/auth`);
-  await expect(page.getByRole("heading", { name: "Sign in to Paperclip" })).toBeVisible();
-  await page.getByRole("button", { name: "Create one" }).click();
-  await expect(page.getByRole("heading", { name: "Create your Paperclip account" })).toBeVisible();
-  await page.getByLabel("Name").fill(user.name);
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByRole("button", { name: "Create Account" }).click();
+  await expect(page.getByRole("heading", { name: "登录 Paperclip" })).toBeVisible();
+  await page.getByRole("button", { name: "创建账户" }).click();
+  await expect(page.getByRole("heading", { name: "创建 Paperclip 账户" })).toBeVisible();
+  await page.getByLabel("姓名").fill(user.name);
+  await page.getByLabel("邮箱").fill(user.email);
+  await page.getByLabel("密码").fill(user.password);
+  await page.getByRole("button", { name: "创建账户" }).click();
   await expect(page).not.toHaveURL(/\/auth/, { timeout: 20_000 });
 }
 
@@ -137,12 +137,12 @@ async function signUpFromInvite(page: Page, inviteUrl: string, user: HumanUser) 
   await expect(page.getByText("Sign in or create an account before submitting a human join request.")).toBeVisible();
   await page.getByRole("link", { name: "Sign in / Create account" }).click();
   await expect(page).toHaveURL(/\/auth\?next=/);
-  await expect(page.getByRole("heading", { name: "Sign in to Paperclip" })).toBeVisible();
-  await page.getByRole("button", { name: "Create one" }).click();
-  await page.getByLabel("Name").fill(user.name);
-  await page.getByLabel("Email").fill(user.email);
-  await page.getByLabel("Password").fill(user.password);
-  await page.getByRole("button", { name: "Create Account" }).click();
+  await expect(page.getByRole("heading", { name: "登录 Paperclip" })).toBeVisible();
+  await page.getByRole("button", { name: "创建账户" }).click();
+  await page.getByLabel("姓名").fill(user.name);
+  await page.getByLabel("邮箱").fill(user.email);
+  await page.getByLabel("密码").fill(user.password);
+  await page.getByRole("button", { name: "创建账户" }).click();
   await expect(page).toHaveURL(new RegExp(`/invite/[^/]+$`), { timeout: 20_000 });
 }
 

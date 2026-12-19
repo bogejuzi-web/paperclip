@@ -10,6 +10,7 @@ import { queryKeys } from "../lib/queryKeys";
 import { AuthPage } from "./Auth";
 import { CliAuthPage } from "./CliAuth";
 import { ApiError } from "../api/client";
+import { AuthApiError } from "../api/auth";
 
 const getSessionMock = vi.hoisted(() => vi.fn());
 const signInEmailMock = vi.hoisted(() => vi.fn());
@@ -23,7 +24,8 @@ vi.mock("@/lib/cloud-sign-in", () => ({
   clearCloudSignInAttempt: vi.fn(),
 }));
 
-vi.mock("../api/auth", () => ({
+vi.mock("../api/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api/auth")>()),
   authApi: {
     getSession: () => getSessionMock(),
     signInEmail: (input: unknown) => signInEmailMock(input),
@@ -143,15 +145,21 @@ describe("AuthPage", () => {
     healthMock.mockReturnValue(new Promise(() => {}));
     const { root } = await mount();
     expect(container.querySelector("form")).toBeNull();
-    expect(container.textContent).toContain("Loading");
+    expect(container.textContent).toContain("加载中");
     await act(() => root.unmount());
   });
 
   it("fails closed when deployment metadata cannot be loaded", async () => {
     healthMock.mockRejectedValue(new Error("offline"));
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Couldn't check sign-in"));
+    await vi.waitFor(() => expect(container.textContent).toContain("无法检查登录状态"));
+    expect(container.textContent).toContain("重试");
     expect(container.querySelector("form")).toBeNull();
+    healthMock.mockResolvedValue({ status: "ok", deploymentMode: "authenticated" });
+    await act(() => {
+      Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("重试"))!.click();
+    });
+    await vi.waitFor(() => expect(container.querySelector("form")).not.toBeNull());
     await act(() => root.unmount());
   });
 
@@ -159,7 +167,7 @@ describe("AuthPage", () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: "https://my.paperclip.app", stackSlug: "team" } });
     beginCloudSignInMock.mockReturnValue(false);
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Continue to Paperclip Cloud"));
+    await vi.waitFor(() => expect(container.textContent).toContain("前往 Paperclip Cloud"));
     expect(container.querySelector("form")).toBeNull();
     await act(() => root.unmount());
   });
@@ -167,7 +175,7 @@ describe("AuthPage", () => {
   it("keeps incomplete Cloud configuration out of the instance form", async () => {
     healthMock.mockResolvedValue({ cloud: { managed: true, managedBy: "paperclip-cloud", cloudBaseUrl: null, stackSlug: null } });
     const { root } = await mount();
-    await vi.waitFor(() => expect(container.textContent).toContain("Cloud sign-in is unavailable"));
+    await vi.waitFor(() => expect(container.textContent).toContain("此工作区无法使用 Cloud 登录"));
     expect(container.querySelector("form")).toBeNull();
     expect(beginCloudSignInMock).not.toHaveBeenCalled();
     await act(() => root.unmount());
@@ -200,6 +208,9 @@ describe("AuthPage", () => {
     // Programmatic labels.
     expect(container.querySelector('label[for="email"]')).not.toBeNull();
     expect(container.querySelector('label[for="password"]')).not.toBeNull();
+    expect(container.querySelector('label[for="email"]')?.textContent).toBe("邮箱");
+    expect(container.querySelector('label[for="password"]')?.textContent).toBe("密码");
+    expect(container.querySelector('[aria-label="切换至浅色模式"]')).not.toBeNull();
 
     await act(async () => {
       root.unmount();
@@ -210,7 +221,7 @@ describe("AuthPage", () => {
     const { root } = await mount();
 
     const createOne = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "Create one",
+      (button) => button.textContent === "创建账户",
     );
     expect(createOne).not.toBeNull();
 
@@ -225,6 +236,7 @@ describe("AuthPage", () => {
     expect(nameInput.getAttribute("autocomplete")).toBe("name");
     expect(nameInput.required).toBe(true);
     expect(passwordInput.getAttribute("autocomplete")).toBe("new-password");
+    expect(container.querySelector('label[for="name"]')?.textContent).toBe("姓名");
 
     await act(async () => {
       root.unmount();
@@ -261,6 +273,7 @@ describe("AuthPage", () => {
     expect(alert).not.toBeNull();
     expect(alert.hasAttribute("aria-live")).toBe(false);
     expect(alert.textContent).toContain("Invalid email or password");
+    expect(alert.textContent).toContain("登录失败");
 
     const errorId = alert.id;
     expect(errorId.length).toBeGreaterThan(0);
@@ -272,6 +285,26 @@ describe("AuthPage", () => {
     await act(async () => {
       root.unmount();
     });
+  });
+
+  it.each([null, { error: "INVALID_PASSWORD" }])("uses Chinese product fallback copy when auth has no readable server message (%s)", async (body) => {
+    const { root } = await mount();
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => {
+      const email = container.querySelector('input[name="email"]')!;
+      const password = container.querySelector('input[name="password"]')!;
+      setter.call(email, "jane@example.com");
+      email.dispatchEvent(new Event("input", { bubbles: true }));
+      setter.call(password, "wrongpass");
+      password.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    signInEmailMock.mockRejectedValueOnce(new AuthApiError("Your session has ended. Sign in again to continue.", 401, body));
+    await act(async () => {
+      container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    await flushReact();
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("登录状态已失效"));
+    await act(() => root.unmount());
   });
 
   it("invalidates anonymous health metadata after sign-in", async () => {
