@@ -97,7 +97,7 @@ class StagedFilesMissingError extends Error {
 const CREATE_AWAITING_FILES_KEY = "paperclip:issue-draft:create-awaiting-files";
 
 function stagedFilesMissingDescription(names: string[]): ErrorDescription {
-  return describeError(new StagedFilesMissingError(names), { action: "create the task" });
+  return describeError(new StagedFilesMissingError(names), { action: "创建任务", locale: "zh-CN" });
 }
 
 /** Identifies a staged file across reselection from disk, unlike its per-staging `id`. */
@@ -261,7 +261,7 @@ export async function addStagedFilesToIssue(input: {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as ArrayBuffer);
           reader.onerror = () => reject(reader.error);
-          reader.onabort = () => reject(new Error("File read cancelled"));
+          reader.onabort = () => reject(new Error("文件读取已取消"));
           reader.readAsArrayBuffer(stagedFile.file);
         });
         const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -596,8 +596,8 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
   const privateParentProject = privacyParent?.project?.visibility === "private" ? privacyParent.project : null;
   const inheritedPrivateProject = privateParentProject ?? (!isPrivate && currentProject?.visibility === "private" ? currentProject : null);
   const inheritedPrivacyReason = privacyParent?.visibility === "private"
-    ? `Subtask of private task ${privacyParent.title || newIssueDefaults.parentTitle || parentIssueLabel}`
-    : inheritedPrivateProject ? `In private project ${inheritedPrivateProject.name}` : undefined;
+    ? `私有任务 ${privacyParent.title || newIssueDefaults.parentTitle || parentIssueLabel} 的子任务`
+    : inheritedPrivateProject ? `位于私有项目 ${inheritedPrivateProject.name}` : undefined;
   const effectivePrivate = isPrivate || inheritsPrivateAccess
     || orderedProjects.some(project => project.id === projectId && project.visibility === "private");
 
@@ -750,7 +750,8 @@ function AccountNewIssueDialog({ ignoreDefaults }: { ignoreDefaults: boolean }) 
     sourceId: "new-issue-dialog",
     storageKey: PENDING_CREATE_KEY,
     isPayload: isPendingCreate,
-    action: "create the task",
+    action: "创建任务",
+    locale: "zh-CN",
     send: async (payload, idempotencyKey) => {
       await submittedFileWrites.current.get(idempotencyKey);
       let stagedFiles = stagedFilesByKey.current.get(idempotencyKey);

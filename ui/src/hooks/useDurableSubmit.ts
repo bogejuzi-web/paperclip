@@ -160,6 +160,7 @@ export interface DurableSubmitOptions<T, R> {
   onRejected?: (error: unknown, description: ErrorDescription, pending: PendingSend<T>) => void;
   /** What the user was doing, for rejection copy: "create the task". */
   action?: string;
+  locale?: "zh-CN";
   /** False for writes the server does not dedupe (see `useAutoResend`). */
   autoResend?: boolean;
 }
@@ -248,7 +249,7 @@ export function useDurableSubmit<T, R>(options: DurableSubmitOptions<T, R>): Dur
       } catch (cause) {
         if (classifySendFailure(cause) === "pending") return { kind: "pending", error: cause };
         clearStored();
-        const description = describeError(cause, { action: optionsRef.current.action });
+        const description = describeError(cause, { action: optionsRef.current.action, locale: optionsRef.current.locale });
         if (current()) {
           setPending(null);
           setError(description);

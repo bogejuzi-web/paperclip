@@ -243,6 +243,13 @@ describe("useDurableSubmit", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it("localizes rejection context while preserving the server message", async () => {
+    const send = vi.fn().mockRejectedValue(new ApiError("Forbidden", 403, { error: "Forbidden" }));
+    render({ send, action: "创建任务", locale: "zh-CN" });
+    await act(async () => { await current.submit({ body: "draft" }); });
+    expect(current.error).toEqual({ title: "无法创建任务", body: "Forbidden", retryable: false });
+  });
+
   it("restores a pending send after a reload and resends it with its stored key", async () => {
     writePendingSend(STORED_KEY, { idempotencyKey: "stored-key-123", payload: { body: "From before reload" }, createdAt: 1 });
     const send = vi.fn().mockResolvedValue({ id: "row-1", body: "From before reload" });

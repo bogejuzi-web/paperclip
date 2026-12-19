@@ -36,21 +36,21 @@ for (const mobile of [false, true]) test(`Mine retains Inbox behavior inside Tas
     await json(await request.post(`/api/issues/${read.id}/read`, { data: {} }));
     await page.goto(`/${company.issuePrefix}/inbox/mine`);
     await expect(page).toHaveURL(/\/issues\?view=mine$/);
-    const mine = page.getByRole("region", { name: "Tasks", exact: true });
+    const mine = page.getByRole("region", { name: "任务", exact: true });
     const unreadRow = mine.locator(`[data-issue-id="${unread.id}"]`);
     const readRow = mine.locator(`[data-issue-id="${read.id}"]`);
     await expect(unreadRow).toHaveAttribute("data-unread", "true");
     await expect(unreadRow.locator('[data-slot="task-row-title"]')).toHaveClass(/font-semibold/);
     await expect(readRow.locator('[data-slot="task-row-title"]')).not.toHaveClass(/font-semibold/);
-    await expect(page.getByRole("link", { name: /^Inbox(?:,|$)/ }).first()).toHaveAttribute("href", `/${company.issuePrefix}/decisions`);
+    await expect(page.getByRole("link", { name: /^收件箱(?:,|$)/ }).first()).toHaveAttribute("href", `/${company.issuePrefix}/decisions`);
 
     await page.getByRole("button", { name: "Columns", exact: true }).click();
     const creatorColumn = page.getByRole("menuitemcheckbox", { name: /^Kicked off by/ });
     await creatorColumn.click();
     await expect(creatorColumn).toBeChecked();
     await page.keyboard.press("Escape");
-    await page.locator('button[title="Group"]').click();
-    await page.getByRole("button", { name: "Project", exact: true }).click();
+    await page.locator('button[title="分组"]').click();
+    await page.getByRole("button", { name: "项目", exact: true }).click();
     await page.keyboard.press("Escape");
     await page.reload();
     await expect(unreadRow).toBeVisible();
@@ -58,8 +58,8 @@ for (const mobile of [false, true]) test(`Mine retains Inbox behavior inside Tas
     await page.getByRole("button", { name: "Columns", exact: true }).click();
     await expect(creatorColumn).toBeChecked();
     await page.keyboard.press("Escape");
-    await page.locator('button[title="Group"]').click();
-    await page.getByRole("button", { name: "None", exact: true }).click();
+    await page.locator('button[title="分组"]').click();
+    await page.getByRole("button", { name: "无", exact: true }).click();
     await page.keyboard.press("Escape");
 
     if (mobile) {
@@ -91,7 +91,7 @@ for (const mobile of [false, true]) test(`Mine retains Inbox behavior inside Tas
       await expect(unreadRow).toHaveCount(0);
       await page.keyboard.press("u");
       await expect(unreadRow).toBeVisible();
-      await page.getByRole("link", { name: "Inbox", exact: true }).click();
+      await page.getByRole("link", { name: "收件箱", exact: true }).click();
       const inbox = page.getByRole("region", { name: "Inbox", exact: true });
       await expect(inbox.getByRole("toolbar", { name: "Decisions controls" })).toBeVisible();
       await expect(inbox.getByRole("button", { name: "Filter decisions by assignee, Assigned to you", exact: true })).toBeVisible();
