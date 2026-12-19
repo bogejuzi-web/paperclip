@@ -143,7 +143,7 @@ test.describe("Onboarding wizard", () => {
 
     // The roster path saves on Choose adapter, then configures that same row.
     await page.goto(`/${company.issuePrefix}/agents/all`);
-    await page.getByRole("toolbar", { name: "Agents controls" }).getByRole("button", { name: "New Agent", exact: true }).click();
+    await page.getByRole("toolbar", { name: "智能体控制" }).getByRole("button", { name: "新建智能体", exact: true }).click();
     await page.getByLabel("Agent name", { exact: true }).fill("Atlas");
     const nextSetupResponse = page.waitForResponse(response =>
       response.request().method() === "POST" && response.url().endsWith(`/api/companies/${company.id}/agents`));
@@ -491,7 +491,7 @@ test.describe("Onboarding wizard", () => {
       expect(grokAdapter).toBeDefined();
       const expectsPaperclipRunner = grokAdapter?.defaultRunner === "paperclip";
       await page.goto(`/${company.issuePrefix}/agents/all`);
-      await page.getByRole("toolbar", { name: "Agents controls" }).getByRole("button", { name: "New Agent", exact: true }).click();
+      await page.getByRole("toolbar", { name: "智能体控制" }).getByRole("button", { name: "新建智能体", exact: true }).click();
       await page.getByLabel("Agent name", { exact: true }).fill("Galen");
       const setupResponse = page.waitForResponse(result => result.request().method() === "POST"
         && result.url().endsWith(`/api/companies/${company.id}/agents`));
