@@ -14,10 +14,10 @@ const chipStyles: Record<MatchSourceChipKind, string> = {
 };
 
 const chipLabels: Record<MatchSourceChipKind, string> = {
-  title: "Title",
-  identifier: "Identifier",
-  comment: "Comment",
-  document: "Doc",
+  title: "标题",
+  identifier: "标识符",
+  comment: "评论",
+  document: "文档",
 };
 
 export interface MatchSourceChipProps {

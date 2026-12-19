@@ -14,21 +14,21 @@ import type { ParsedSearchQuery } from "./search-query-parser";
 export type SearchFilters = ParsedSearchQuery["filters"];
 
 export const SORT_LABELS: Record<CompanySearchSort, string> = {
-  relevance: "Relevance",
-  updated: "Recently updated",
-  created: "Newest created",
-  priority: "Priority",
+  relevance: "相关性",
+  updated: "最近更新",
+  created: "最新创建",
+  priority: "优先级",
 };
 
 export const UPDATED_WITHIN_LABELS: Record<string, string> = {
-  "24h": "Last 24 hours",
-  "7d": "Last 7 days",
-  "30d": "Last 30 days",
-  "90d": "Last 90 days",
+  "24h": "最近 24 小时",
+  "7d": "最近 7 天",
+  "30d": "最近 30 天",
+  "90d": "最近 90 天",
 };
 
 export function updatedWithinLabel(value: string): string {
-  return UPDATED_WITHIN_LABELS[value] ?? `Updated ≤ ${value}`;
+  return UPDATED_WITHIN_LABELS[value] ?? `更新于 ≤ ${value}`;
 }
 
 const SORT_SET = new Set<string>(COMPANY_SEARCH_SORTS);
@@ -51,7 +51,7 @@ export function countActiveFilters(filters: SearchFilters): number {
 }
 
 // ---------------------------------------------------------------------------
-// Assignee: the UI treats assignee as a single choice, but the wire model splits
+// 负责人： the UI treats assignee as a single choice, but the wire model splits
 // it across assigneeAgentId (string | null) and assigneeUserId (string). These
 // helpers translate between a single opaque token and that split representation.
 //   "me"          → assigneeUserId = currentUserId
@@ -104,20 +104,21 @@ export interface FilterChip {
   remove: (filters: SearchFilters) => SearchFilters;
 }
 
-function humanize(value: string): string {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+export function humanize(value: string): string {
+  const labels: Record<string, string> = { backlog: "待规划", todo: "待办", in_progress: "进行中", monitoring: "监控中", in_review: "审核中", done: "已完成", blocked: "受阻", cancelled: "已取消", critical: "紧急", high: "高", medium: "中", low: "低" };
+  return labels[value] ?? value;
 }
 
 function assigneeChipLabel(filters: SearchFilters, lookups: FilterChipLookups): string {
-  if (filters.assigneeAgentId === null) return "Unassigned";
+  if (filters.assigneeAgentId === null) return "未分配";
   if (typeof filters.assigneeAgentId === "string") {
-    return lookups.agentName(filters.assigneeAgentId) ?? "Agent";
+    return lookups.agentName(filters.assigneeAgentId) ?? "智能体";
   }
   if (filters.assigneeUserId) {
-    if (filters.assigneeUserId === lookups.currentUserId) return "Me";
-    return lookups.userName(filters.assigneeUserId) ?? "User";
+    if (filters.assigneeUserId === lookups.currentUserId) return "我";
+    return lookups.userName(filters.assigneeUserId) ?? "用户";
   }
-  return "Assignee";
+  return "负责人";
 }
 
 /** Removable chip descriptors for the active-filter row. */
@@ -126,7 +127,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   for (const status of filters.status ?? []) {
     chips.push({
       id: `status:${status}`,
-      label: `Status: ${humanize(status)}`,
+      label: `状态： ${humanize(status)}`,
       remove: (current) => {
         const next = { ...current };
         const remaining = (current.status ?? []).filter((value) => value !== status);
@@ -144,7 +145,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   for (const priority of filters.priority ?? []) {
     chips.push({
       id: `priority:${priority}`,
-      label: `Priority: ${humanize(priority)}`,
+      label: `优先级： ${humanize(priority)}`,
       remove: (current) => {
         const next = { ...current };
         const remaining = (current.priority ?? []).filter((value) => value !== priority);
@@ -157,7 +158,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.assigneeAgentId !== undefined || filters.assigneeUserId) {
     chips.push({
       id: "assignee",
-      label: `Assignee: ${assigneeChipLabel(filters, lookups)}`,
+      label: `负责人： ${assigneeChipLabel(filters, lookups)}`,
       remove: (current) => {
         const next = { ...current };
         delete next.assigneeAgentId;
@@ -169,7 +170,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.projectId) {
     chips.push({
       id: "project",
-      label: `Project: ${lookups.projectName(filters.projectId) ?? "Project"}`,
+      label: `项目： ${lookups.projectName(filters.projectId) ?? "项目"}`,
       remove: (current) => {
         const next = { ...current };
         delete next.projectId;
@@ -180,7 +181,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.labelId) {
     chips.push({
       id: "label",
-      label: `Label: ${lookups.labelName(filters.labelId) ?? "Label"}`,
+      label: `标签： ${lookups.labelName(filters.labelId) ?? "标签"}`,
       remove: (current) => {
         const next = { ...current };
         delete next.labelId;
@@ -191,7 +192,7 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
   if (filters.updatedWithin) {
     chips.push({
       id: "updated",
-      label: `Updated: ${updatedWithinLabel(filters.updatedWithin)}`,
+      label: `更新时间： ${updatedWithinLabel(filters.updatedWithin)}`,
       remove: (current) => {
         const next = { ...current };
         delete next.updatedWithin;
@@ -207,20 +208,20 @@ export function buildFilterChips(filters: SearchFilters, lookups: FilterChipLook
 export function describeLoosenSuggestion(filterKey: string, values: string[], lookups: FilterChipLookups): string {
   switch (filterKey) {
     case "status":
-      return `Status: ${values.map(humanize).join(", ")}`;
+      return `状态： ${values.map(humanize).join(", ")}`;
     case "priority":
-      return `Priority: ${values.map(humanize).join(", ")}`;
+      return `优先级： ${values.map(humanize).join(", ")}`;
     case "assigneeAgentId":
-      return `Assignee: ${values.map((id) => lookups.agentName(id) ?? "Agent").join(", ")}`;
+      return `负责人： ${values.map((id) => lookups.agentName(id) ?? "智能体").join(", ")}`;
     case "assigneeUserId":
-      return `Assignee: ${values.map((id) => (id === lookups.currentUserId ? "Me" : lookups.userName(id) ?? "User")).join(", ")}`;
+      return `负责人： ${values.map((id) => (id === lookups.currentUserId ? "我" : lookups.userName(id) ?? "用户")).join(", ")}`;
     case "projectId":
-      return `Project: ${values.map((id) => lookups.projectName(id) ?? "Project").join(", ")}`;
+      return `项目： ${values.map((id) => lookups.projectName(id) ?? "项目").join(", ")}`;
     case "labelId":
-      return `Label: ${values.map((id) => lookups.labelName(id) ?? "Label").join(", ")}`;
+      return `标签： ${values.map((id) => lookups.labelName(id) ?? "标签").join(", ")}`;
     case "updatedWithin":
     case "updatedAfter":
-      return "Updated window";
+      return "更新时间范围";
     default:
       return humanize(filterKey);
   }

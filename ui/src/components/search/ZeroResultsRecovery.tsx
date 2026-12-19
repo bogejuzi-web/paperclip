@@ -38,18 +38,17 @@ export function ZeroResultsRecovery({
     >
       <FilterX className="h-10 w-10 text-muted-foreground" aria-hidden />
       <div className="space-y-1">
-        <div className="text-base font-semibold">No results with these filters</div>
+        <div className="text-base font-semibold">当前筛选条件下没有结果</div>
         <p className="text-sm text-muted-foreground">
-          {unfilteredTotal === 1 ? "1 result matches" : `${unfilteredTotal} results match`}
-          {query ? <> &ldquo;{query}&rdquo;</> : null}, but your{" "}
-          {activeCount === 1 ? "active filter hides" : `${activeCount} active filters hide`} all of them.
+          共有 {unfilteredTotal} 条结果匹配
+          {query ? <>“{query}”</> : null}，但当前 {activeCount} 个筛选条件隐藏了所有结果。
         </p>
       </div>
 
       {suggestions.length > 0 ? (
         <div className="flex w-full flex-col gap-1.5">
           <div className="text-(length:--text-micro) font-semibold uppercase tracking-wide text-muted-foreground">
-            Loosen a filter
+            放宽筛选条件
           </div>
           {suggestions.map((suggestion) => (
             <button
@@ -59,13 +58,13 @@ export function ZeroResultsRecovery({
               onClick={() => onChange(clearFilterDimension(filters, suggestion.filter))}
             >
               <span className="min-w-0 truncate">
-                Remove{" "}
+                移除
                 <span className="font-medium">
                   {describeLoosenSuggestion(suggestion.filter, suggestion.values, lookups)}
                 </span>
               </span>
               <span className="shrink-0 tabular-nums text-emerald-600 dark:text-emerald-400">
-                +{suggestion.additionalCount} {suggestion.additionalCount === 1 ? "result" : "results"}
+                +{suggestion.additionalCount} 条结果
               </span>
             </button>
           ))}
@@ -74,7 +73,7 @@ export function ZeroResultsRecovery({
 
       <Button onClick={onClearAll} variant="default" size="sm">
         <RotateCcw className="mr-1.5 h-4 w-4" />
-        Clear all filters
+        清除所有筛选条件
       </Button>
     </div>
   );

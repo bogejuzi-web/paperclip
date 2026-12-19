@@ -40,13 +40,13 @@ export interface SearchOperatorSuggestion {
 export const SEARCH_OPERATOR_QUICK_FILTERS = ["assignee:me", "is:open", "updated:>7d"] as const;
 
 export const SEARCH_OPERATOR_SUGGESTIONS: SearchOperatorSuggestion[] = [
-  { token: "status:todo", label: "Open todo tasks", description: "Filter by task status" },
-  { token: "status:blocked", label: "Blocked tasks", description: "Find blocked work" },
-  { token: "assignee:me", label: "Assigned to me", description: "Use your account" },
-  { token: "project:\"Paperclip App\"", label: "Project name", description: "Quote multi-word project names" },
-  { token: "label:bug", label: "Label", description: "Filter by issue label" },
-  { token: "priority:high", label: "High priority", description: "Filter by priority" },
-  { token: "updated:>7d", label: "Recently updated", description: "Updated in the last 7 days" },
+  { token: "status:todo", label: "待办任务", description: "按任务状态筛选" },
+  { token: "status:blocked", label: "受阻任务", description: "查找受阻任务" },
+  { token: "assignee:me", label: "分配给我", description: "使用您的账户" },
+  { token: "project:\"Paperclip App\"", label: "项目名称", description: "包含空格的项目名称请加引号" },
+  { token: "label:bug", label: "标签", description: "按任务标签筛选" },
+  { token: "priority:high", label: "高优先级", description: "按优先级筛选" },
+  { token: "updated:>7d", label: "最近更新", description: "最近 7 天更新" },
 ];
 
 export interface SearchQueryParserContext {

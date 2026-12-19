@@ -124,10 +124,10 @@ export function buildSearchUrl(
 }
 
 function shapeError(error: unknown): { message: string; status?: number } {
-  if (!error) return { message: "Unknown error" };
+  if (!error) return { message: "未知错误" };
   const status = (error as { status?: number } | null)?.status;
   return {
-    message: describeError(error, { action: "run that search" }).body,
+    message: describeError(error, { action: "执行搜索", locale: "zh-CN" }).body,
     status: typeof status === "number" ? status : undefined,
   };
 }
@@ -907,7 +907,7 @@ function SearchTabContent({
             ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
             : ""}
         </span>
-        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">Updating…</span> : null}
+        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">正在更新…</span> : null}
       </div>
       <div className="flex flex-col gap-y-1 pb-10">
         {results.map((result) => (
