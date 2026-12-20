@@ -615,6 +615,17 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await expect(tag).toHaveText("UI");
   await expect(tag).toHaveAttribute("data-pill-kind", "tag");
   await expect(tag).toHaveAttribute("data-label-swatch", "teal");
+  const swatchBackground = await tag.evaluate(element => {
+    const token = getComputedStyle(element).getPropertyValue("--label-swatch-teal-bg").trim();
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = token;
+    element.append(probe);
+    const background = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { token, background };
+  });
+  expect(swatchBackground.token).not.toBe("");
+  await expect(tag).toHaveCSS("background-color", swatchBackground.background);
   await tags.click();
 
   // Leave only one column: the final choice is disabled until another is enabled.
