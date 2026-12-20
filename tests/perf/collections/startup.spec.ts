@@ -66,13 +66,13 @@ for (const mobile of [false, true]) test(`Tasks use a bounded render and a share
   await page.goto(`/${fixture.company.issuePrefix}/issues`);
   const rows = page.locator('[data-slot="task-row"][data-issue-id]');
   await expect(rows).toHaveCount(100);
-  await expect(page.getByText("Rendering 100 of 200 tasks")).toBeVisible();
+  await expect(page.getByText("正在显示 200 个任务中的 100 个")).toBeVisible();
   await expect.poll(() => reads.filter(url => url.includes("/attention/summary")).length).toBe(1);
   expect(reads.filter(url => /\/attention\?/.test(url))).toEqual([]);
   const first = await rows.first().elementHandle();
   const before = await rows.first().boundingBox();
   // Reaching the sentinel loads the next batch before a button click is needed.
-  await page.getByRole("button", { name: "Show more tasks", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "显示更多任务", exact: true }).scrollIntoViewIfNeeded();
   await expect(rows).toHaveCount(200);
   expect(await first!.evaluate(node => node.isConnected)).toBe(true);
   await rows.first().scrollIntoViewIfNeeded();
@@ -93,7 +93,7 @@ test("a failed speculative preload keeps the collection usable and permits task 
   await expect(first).toBeVisible();
   await first.focus();
   await failure;
-  await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toBeEditable();
+  await expect(page.getByRole("textbox", { name: "搜索任务", exact: true })).toBeEditable();
   expect(navigations).toBe(1);
   await page.unroute(pattern);
   await first.press("Enter");

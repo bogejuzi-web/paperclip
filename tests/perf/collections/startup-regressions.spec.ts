@@ -145,7 +145,7 @@ for (const failure of ["failureError", "contextError"] as const) {
       await expect(page.getByText("Some inbox items couldn’t load. Showing available items.", { exact: true })).toBeVisible();
       const node = await childLink(page).elementHandle();
       const before = await childLink(page).boundingBox();
-      await page.getByRole("button", { name: "Retry missing items", exact: true }).click();
+      await page.getByRole("button", { name: "重试加载缺失项目", exact: true }).click();
       await expect.poll(() => attempts).toBe(2);
       await expect(childLink(page)).toBeVisible();
       expect(await node!.evaluate(element => element.isConnected)).toBe(true);
@@ -196,7 +196,7 @@ test("a background Mine 429 preserves readable rows and a retry does not duplica
   await expect(childLink(page)).toBeVisible();
   expect(await node!.evaluate(element => element.isConnected)).toBe(true);
   await expect(page.getByText("Reconnecting to Paperclip", { exact: true })).toHaveCount(0);
-  const retry = page.getByRole("button", { name: "Retry missing items", exact: true });
+  const retry = page.getByRole("button", { name: "重试加载缺失项目", exact: true });
   await expect(retry).toBeVisible({ timeout: 45_000 });
   await expect(childLink(page)).toBeVisible();
   expect(await node!.evaluate(element => element.isConnected)).toBe(true);

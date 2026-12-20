@@ -49,10 +49,10 @@ test("playground changes density and width independently without losing hierarch
       expect(fit).toBe(true);
     }
   }
-  await page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "收起 Improve connector reliability", exact: true }).click();
   await widths.getByRole("button", { name: "Narrow", exact: true }).click();
   await expect(preview.locator('[data-slot="task-row"]')).toHaveCount(5);
-  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
   await expect(preview.locator('[data-slot="task-row"]')).toHaveCount(9);
   await page.mouse.move(0, 0);
   await page.screenshot({ path: testInfo.outputPath("task-row-playground.png"), fullPage: true });
@@ -235,13 +235,13 @@ test("all nine columns use sm text and align through nesting and horizontal scro
   await openStory(page, "all-columns");
   const header = page.locator('[data-slot="task-list-column-header"]');
   await expect(header.locator('[data-column]')).toHaveText([
-    "Task", "Task ID", "Created by", "Assignee", "Project", "Parent Task", "Tags", "Worktree", "Last updated",
+    "任务", "任务 ID", "创建者", "负责人", "项目", "父任务", "标签", "工作树", "最近更新",
   ]);
   await expect(header).toHaveCSS("height", "44px");
   const columns = ["taskId", "createdBy", "assignee", "project", "parentTask", "tags", "lastUpdated", "worktree"];
   const rows = page.locator('[data-slot="task-row"]');
   await expect(rows).toHaveCount(7);
-  await expect(header.getByRole("button", { name: /^Status:/ })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: /^状态:/ })).toHaveCount(0);
   await expect(header.locator('[data-column="task"]')).toHaveAttribute("aria-colspan", "2");
   const typeSizes = await page.locator('[data-slot="task-row-title"], [data-slot="task-row-columns"] [data-column], [data-slot="task-row-columns"] [data-slot="badge"], .task-list-sort-button > span').evaluateAll(elements => elements.map(element => ({ size: getComputedStyle(element).fontSize, leading: getComputedStyle(element).lineHeight })));
   for (const type of typeSizes) expect(type).toEqual({ size: "14px", leading: "16px" });
@@ -268,7 +268,7 @@ test("all nine columns use sm text and align through nesting and horizontal scro
   await expect(rowFor(page, 431).locator('[data-column="parentTask"]')).toContainText("PAP-430");
   await expect(rowFor(page, 428).locator('[data-column="worktree"]')).toHaveText("codex/pap-428");
 
-  const scroller = page.getByRole("region", { name: "Task list columns" });
+  const scroller = page.getByRole("region", { name: "任务列表列" });
   const viewport = page.locator('[data-slot="task-list-viewport"]');
   expect(await scroller.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
   await expect(viewport).toHaveAttribute("data-overflow-left", "false");
@@ -297,7 +297,7 @@ test("all nine columns use sm text and align through nesting and horizontal scro
 test("headers sort both ways without separating subtasks from their parents", async ({ page }, testInfo) => {
   await openStory(page, "all-columns");
   const header = page.locator('[data-slot="task-list-column-header"]');
-  await expect(header.getByRole("button", { name: /^Status:/ })).toHaveCount(0);
+  await expect(header.getByRole("button", { name: /^状态:/ })).toHaveCount(0);
   const ids = page.locator('[data-slot="task-row"] [data-column="taskId"]');
   const taskId = header.locator('[data-column="taskId"]');
   await expect(taskId).toHaveAttribute("aria-sort", "none");
@@ -315,10 +315,10 @@ test("headers sort both ways without separating subtasks from their parents", as
   await expect(taskId).toHaveAttribute("aria-sort", "descending");
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await expect(rowFor(page, 431).locator('[data-slot="task-row-tree-guide"]')).toHaveCount(2);
-  const collapse = page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true });
+  const collapse = page.getByRole("button", { name: "收起 Improve connector reliability", exact: true });
   await collapse.click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428"]);
-  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await taskId.getByRole("button").focus();
   await page.keyboard.press("Enter");
@@ -437,7 +437,7 @@ test("column headers drag in either direction, preserve sorting and nesting, and
   await page.setViewportSize({ width: 1800, height: 900 });
   await openStory(page, "all-columns");
   const header = page.locator('[data-slot="task-list-column-header"]');
-  const initialOrder = ["Task", "Task ID", "Created by", "Assignee", "Project", "Parent Task", "Tags", "Worktree", "Last updated"];
+  const initialOrder = ["任务", "任务 ID", "创建者", "负责人", "项目", "父任务", "标签", "工作树", "最近更新"];
   await expect(header.locator('[data-column]')).toHaveText(initialOrder);
   const dragHeader = async (from: string, to: string) => {
     const button = (await header.locator(`[data-column="${from}"] button`).boundingBox())!;
@@ -449,14 +449,14 @@ test("column headers drag in either direction, preserve sorting and nesting, and
     await page.mouse.up();
   };
   await dragHeader("taskId", "assignee");
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Created by", "Assignee", "Task ID", "Project", "Parent Task", "Tags", "Worktree", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "创建者", "负责人", "任务 ID", "项目", "父任务", "标签", "工作树", "最近更新"]);
   await expect(header.locator('[data-column="taskId"]')).toHaveAttribute("aria-sort", "none");
   await dragHeader("task", "project");
-  await expect(header.locator('[data-column]')).toHaveText(["Created by", "Assignee", "Task ID", "Project", "Task", "Parent Task", "Tags", "Worktree", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["创建者", "负责人", "任务 ID", "项目", "任务", "父任务", "标签", "工作树", "最近更新"]);
   const task = header.locator('[data-column="task"] button');
   await task.focus();
   await page.keyboard.press("Alt+ArrowLeft");
-  const movedOrder = ["Created by", "Assignee", "Task ID", "Task", "Project", "Parent Task", "Tags", "Worktree", "Last updated"];
+  const movedOrder = ["创建者", "负责人", "任务 ID", "任务", "项目", "父任务", "标签", "工作树", "最近更新"];
   await expect(header.locator('[data-column]')).toHaveText(movedOrder);
   await expect(task).toBeFocused();
   for (const id of ["createdBy", "assignee", "taskId", "project", "parentTask", "tags", "worktree", "lastUpdated"]) {
@@ -477,20 +477,20 @@ test("column headers drag in either direction, preserve sorting and nesting, and
   await page.mouse.move(0, 0);
   await expect(task).toHaveCSS("background-color", "rgb(51, 51, 51)");
   await page.locator('[data-slot="task-list-viewport"]').screenshot({ path: testInfo.outputPath("task-list-reordered-columns.png") });
-  const settings = page.getByRole("button", { name: "Columns", exact: true });
+  const settings = page.getByRole("button", { name: "列", exact: true });
   await settings.click();
-  const menu = page.getByRole("menu", { name: "Columns", exact: true });
+  const menu = page.getByRole("menu", { name: "列", exact: true });
   await expect(menu.getByRole("menuitemcheckbox")).toHaveText(movedOrder);
-  await menu.getByRole("menuitemcheckbox", { name: "Created by", exact: true }).click();
-  await menu.getByRole("menuitemcheckbox", { name: "Created by", exact: true }).click();
+  await menu.getByRole("menuitemcheckbox", { name: "创建者", exact: true }).click();
+  await menu.getByRole("menuitemcheckbox", { name: "创建者", exact: true }).click();
   await expect(header.locator('[data-column]')).toHaveText(movedOrder);
-  await menu.getByRole("menuitem", { name: "Reset defaults", exact: true }).click();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Last updated"]);
+  await menu.getByRole("menuitem", { name: "恢复默认设置", exact: true }).click();
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "最近更新"]);
   await expect(menu.getByRole("menuitemcheckbox")).toHaveText(initialOrder);
   await expect(header.locator('[data-active="true"]')).toHaveCount(0);
   await expect(header.locator('[data-slot="task-list-sort-direction"]')).toHaveCount(0);
-  await menu.getByRole("menuitemcheckbox", { name: "Worktree", exact: true }).click();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Worktree", "Last updated"]);
+  await menu.getByRole("menuitemcheckbox", { name: "工作树", exact: true }).click();
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "工作树", "最近更新"]);
   await page.keyboard.press("Escape");
   // Drag cancellation must not change the order or toggle sorting.
   const button = (await task.boundingBox())!;
@@ -499,7 +499,7 @@ test("column headers drag in either direction, preserve sorting and nesting, and
   await page.mouse.move(button.x + button.width / 2 + 100, button.y + button.height / 2);
   await page.keyboard.press("Escape");
   await page.mouse.up();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Worktree", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "工作树", "最近更新"]);
   await expect(header.locator('[data-column="task"]')).toHaveAttribute("aria-sort", "none");
 });
 
@@ -529,12 +529,12 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await page.setViewportSize({ width: 1200, height: 862 });
   await openStory(page, "all-columns");
   const header = page.locator('[data-slot="task-list-column-header"]');
-  const settings = page.getByRole("button", { name: "Columns", exact: true });
+  const settings = page.getByRole("button", { name: "列", exact: true });
   const settingsBefore = await settings.boundingBox();
-  await page.getByRole("region", { name: "Task list columns" }).evaluate(element => element.scrollTo({ left: element.scrollWidth }));
+  await page.getByRole("region", { name: "任务列表列" }).evaluate(element => element.scrollTo({ left: element.scrollWidth }));
   expect(await settings.boundingBox()).toEqual(settingsBefore);
   await settings.click();
-  const menu = page.getByRole("menu", { name: "Columns", exact: true });
+  const menu = page.getByRole("menu", { name: "列", exact: true });
   await expect(menu).toBeVisible();
   // Match the Paper flyout while retaining the current combined Task contract.
   await expect(menu).toHaveCSS("width", "200px");
@@ -561,24 +561,24 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
     expect(item).toMatchObject({ width: 174, height: 32, size: "14px", leading: "20px", weight: "400", radius: "4px", checkRight: 12, checkWidth: 14 });
     if (index > 0) expect(item.y - menuGeometry[index - 1].y).toBe(36);
   }
-  const reset = menu.getByRole("menuitem", { name: "Reset defaults", exact: true });
+  const reset = menu.getByRole("menuitem", { name: "恢复默认设置", exact: true });
   await expect(reset).toHaveCSS("height", "32px");
   await expect(reset).toHaveCSS("font-weight", "600");
-  const taskIdOption = menu.getByRole("menuitemcheckbox", { name: "Task ID", exact: true });
+  const taskIdOption = menu.getByRole("menuitemcheckbox", { name: "任务 ID", exact: true });
   await taskIdOption.hover();
   await expect(taskIdOption).toHaveCSS("background-color", "rgb(51, 51, 51)");
   await expect(taskIdOption).toHaveCSS("color", await heading.evaluate(element => getComputedStyle(element).color));
   await expect(menu.getByRole("menuitemcheckbox")).toHaveCount(9);
-  await expect(menu.getByRole("menuitemcheckbox", { name: "Status", exact: true })).toHaveCount(0);
-  await expect(menu.getByRole("menuitemcheckbox", { name: "Task", exact: true })).toBeChecked();
-  for (const name of ["Created by", "Tags", "Task ID"]) {
+  await expect(menu.getByRole("menuitemcheckbox", { name: "状态", exact: true })).toHaveCount(0);
+  await expect(menu.getByRole("menuitemcheckbox", { name: "任务", exact: true })).toBeChecked();
+  for (const name of ["创建者", "标签", "任务 ID"]) {
     const item = menu.getByRole("menuitemcheckbox", { name, exact: true });
     await expect(item).toBeChecked();
     await item.click();
     await expect(item).not.toBeChecked();
     await expect(menu).toBeVisible();
   }
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Assignee", "Project", "Parent Task", "Worktree", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "负责人", "项目", "父任务", "工作树", "最近更新"]);
   await expect(page.locator('[data-slot="task-row"] [data-column="tags"]')).toHaveCount(0);
   await expect(header.locator('[data-column="task"]')).toHaveAttribute("aria-sort", "none");
   for (const column of ["assignee", "project", "parentTask", "lastUpdated", "worktree"]) {
@@ -587,40 +587,40 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
     expect(positions).toEqual(Array(7).fill(x));
   }
   // Hiding Task hides both status and title; hierarchy controls and links remain.
-  await menu.getByRole("menuitemcheckbox", { name: "Task", exact: true }).click();
+  await menu.getByRole("menuitemcheckbox", { name: "任务", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(rowFor(page, 428).locator('[data-slot="task-row-content"]')).toBeHidden();
   await expect(rowFor(page, 428).getByRole("img", { name: "In Progress", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true }).click();
+  await expect(page.getByRole("button", { name: "收起 Improve connector reliability", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "收起 Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(0);
-  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(1);
 
   await settings.click();
-  await menu.getByRole("menuitem", { name: "Reset defaults", exact: true }).click();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Last updated"]);
+  await menu.getByRole("menuitem", { name: "恢复默认设置", exact: true }).click();
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "最近更新"]);
   await expect(header.locator('[data-column="taskId"]')).toHaveAttribute("aria-sort", "none");
-  await expect(menu.getByRole("menuitemcheckbox", { checked: true })).toHaveText(["Task", "Task ID", "Last updated"]);
+  await expect(menu.getByRole("menuitemcheckbox", { checked: true })).toHaveText(["任务", "任务 ID", "最近更新"]);
   for (const row of await page.locator('[data-slot="task-row"]').all()) {
     expect(await row.locator('[data-column]').evaluateAll(elements => elements.map(element => element.getAttribute("data-column")))).toEqual(["taskId", "lastUpdated"]);
   }
   // Optional columns remain available after resetting to the smaller default.
-  const tags = menu.getByRole("menuitemcheckbox", { name: "Tags", exact: true });
+  const tags = menu.getByRole("menuitemcheckbox", { name: "标签", exact: true });
   await expect(tags).not.toBeChecked();
   await tags.click();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Tags", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "标签", "最近更新"]);
   await expect(page.locator('[data-slot="task-row"] [data-column="tags"] [data-slot="badge"]').first()).toHaveCSS("background-color", "rgb(51, 51, 51)");
   await tags.click();
 
   // Leave only one column: the final choice is disabled until another is enabled.
-  await menu.getByRole("menuitemcheckbox", { name: "Worktree", exact: true }).click();
-  for (const name of ["Task", "Task ID", "Last updated"]) {
+  await menu.getByRole("menuitemcheckbox", { name: "工作树", exact: true }).click();
+  for (const name of ["任务", "任务 ID", "最近更新"]) {
     await menu.getByRole("menuitemcheckbox", { name, exact: true }).click();
   }
-  await expect(menu.getByRole("menuitemcheckbox", { name: "Worktree", exact: true })).toBeDisabled();
-  await menu.getByRole("menuitem", { name: "Reset defaults", exact: true }).click();
+  await expect(menu.getByRole("menuitemcheckbox", { name: "工作树", exact: true })).toBeDisabled();
+  await menu.getByRole("menuitem", { name: "恢复默认设置", exact: true }).click();
   await taskIdOption.hover();
   const path = testInfo.outputPath("task-list-options.png");
   await page.screenshot({ path });
@@ -630,7 +630,7 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await expect(menu).toBeHidden();
   await expect(settings).toBeFocused();
   await expect(rowFor(page, 428).locator('[data-slot="task-row-content"]')).toBeVisible();
-  await expect(header.locator('[data-column]')).toHaveText(["Task", "Task ID", "Last updated"]);
+  await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "最近更新"]);
   await expect(rowFor(page, 428).locator('[data-column="tags"]')).toHaveCount(0);
   await page.locator('[data-slot="task-list-viewport"]').screenshot({ path: testInfo.outputPath("task-list-default-columns.png") });
 });
@@ -667,7 +667,7 @@ test("truncated titles scroll once, hold their end, and reset immediately; row a
   await expect(title).toHaveCSS("text-overflow", "ellipsis");
 
   // Reach the long-title link using the keyboard from the preceding disclosure.
-  const childDisclosure = page.getByRole("button", { name: "Collapse Design reconnect and recovery flows" });
+  const childDisclosure = page.getByRole("button", { name: "收起 Design reconnect and recovery flows" });
   await childDisclosure.focus();
   await page.keyboard.press("Tab");
   await expect(rowFor(page, 430).locator('[data-slot="task-row-status"]')).toBeFocused();
@@ -684,13 +684,13 @@ test("truncated titles scroll once, hold their end, and reset immediately; row a
   await expect(rowFor(page, 431)).toHaveCount(0);
   await expect(rowFor(page, 432)).toBeVisible();
   await expect(route).toHaveText("/PAP/storybook");
-  await page.getByRole("button", { name: "Expand Design reconnect and recovery flows" }).click();
+  await page.getByRole("button", { name: "展开 Design reconnect and recovery flows" }).click();
   await expect(rowFor(page, 431)).toBeVisible();
-  await page.getByRole("button", { name: "Collapse Improve connector reliability" }).click();
+  await page.getByRole("button", { name: "收起 Improve connector reliability" }).click();
   await expect(rowFor(page, 429)).toHaveCount(0);
   await expect(rowFor(page, 431)).toHaveCount(0);
   await expect(route).toHaveText("/PAP/storybook");
-  const rootDisclosure = page.getByRole("button", { name: "Expand Improve connector reliability" });
+  const rootDisclosure = page.getByRole("button", { name: "展开 Improve connector reliability" });
   await rootDisclosure.focus();
   await page.keyboard.press("Space");
   await expect(rowFor(page, 431)).toBeVisible();

@@ -280,15 +280,15 @@ export const Comfortable: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const rootControl = canvas.getByRole("button", { name: "Collapse Improve connector reliability" });
+    const rootControl = canvas.getByRole("button", { name: "收起 Improve connector reliability" });
     await userEvent.click(rootControl);
     await expect(canvas.queryByRole("link", { name: /Open PAP-429:/ })).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole("button", { name: "Expand Improve connector reliability" }));
+    await userEvent.click(canvas.getByRole("button", { name: "展开 Improve connector reliability" }));
     await expect(canvas.getByRole("link", { name: /Open PAP-429:/ })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Collapse Design reconnect and recovery flows" }));
+    await userEvent.click(canvas.getByRole("button", { name: "收起 Design reconnect and recovery flows" }));
     await expect(canvas.queryByRole("link", { name: /Open PAP-431:/ })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /Open PAP-432:/ })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Expand Design reconnect and recovery flows" }));
+    await userEvent.click(canvas.getByRole("button", { name: "展开 Design reconnect and recovery flows" }));
     await expect(canvas.getByRole("link", { name: /Open PAP-431:/ })).toBeVisible();
     for (const row of canvasElement.querySelectorAll<HTMLElement>('[data-slot="task-row"]')) {
       await expect(row.getBoundingClientRect().height).toBe(44);

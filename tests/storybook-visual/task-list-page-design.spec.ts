@@ -16,7 +16,7 @@ test("toolbar outlines remain opaque and consistent across control fills without
     page.locator(".design-task-search"),
     page.locator(".design-view-trigger"),
     page.locator(".design-view-toggle"),
-    page.getByRole("button", { name: "Collapse all tasks", exact: true }),
+    page.getByRole("button", { name: "收起所有任务", exact: true }),
     page.locator(".design-toolbar-filter > button"),
   ];
   const border = await controls[0].evaluate(element => getComputedStyle(element).borderTopColor);
@@ -30,10 +30,10 @@ test("toolbar outlines remain opaque and consistent across control fills without
   }
   await controls[1].hover();
   await expect(controls[1]).toHaveCSS("border-top-color", border);
-  await page.getByRole("button", { name: "Board view", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Board view", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "看板视图", exact: true }).click();
+  await expect(page.getByRole("button", { name: "看板视图", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(controls[2]).toHaveCSS("border-top-color", border);
-  await page.getByRole("textbox", { name: "Search tasks", exact: true }).focus();
+  await page.getByRole("textbox", { name: "搜索任务", exact: true }).focus();
   await expect(controls[0]).toHaveCSS("border-top-color", "oklch(0.985 0 0)");
   await expect(controls[0]).toHaveCSS("outline-style", "none");
   await expect.poll(() => controls[0].evaluate(element => getComputedStyle(element).boxShadow)).toContain("/ 0.2)");
@@ -50,13 +50,13 @@ test("toolbar outlines remain opaque and consistent across control fills without
 
 test("tabbing through the toolbar shows the shared foreground edge and halo on every control", async ({ page }, testInfo) => {
   await openPage(page);
-  const toolbar = page.getByRole("toolbar", { name: "Task list controls", exact: true });
-  const search = toolbar.getByRole("textbox", { name: "Search tasks", exact: true });
+  const toolbar = page.getByRole("toolbar", { name: "任务列表控件", exact: true });
+  const search = toolbar.getByRole("textbox", { name: "搜索任务", exact: true });
   await search.focus();
   for (const control of [
-    toolbar.getByRole("button", { name: "List view", exact: true }),
-    toolbar.getByRole("button", { name: "Board view", exact: true }),
-    toolbar.getByRole("button", { name: "Collapse all tasks", exact: true }),
+    toolbar.getByRole("button", { name: "列表视图", exact: true }),
+    toolbar.getByRole("button", { name: "看板视图", exact: true }),
+    toolbar.getByRole("button", { name: "收起所有任务", exact: true }),
     toolbar.locator(".design-toolbar-filter > button"),
     toolbar.getByRole("button", { name: "New Task", exact: true }),
   ]) {
@@ -81,9 +81,9 @@ test("full page uses the reviewed row contract and three default columns", async
   await openPage(page);
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toBeVisible();
-  await expect(page.getByRole("toolbar", { name: "Task list controls" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "任务列表控件" })).toBeVisible();
   await expect(rows(page)).toHaveCount(10);
-  await expect(page.getByRole("columnheader")).toHaveText(["Task", "Task ID", "Last updated"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["任务", "任务 ID", "最近更新"]);
   await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Group tasks", exact: true })).toHaveCount(0);
   for (const link of await page.locator(".design-sidebar-navigation a").all()) await expect(link).toHaveCSS("font-size", "14px");
@@ -136,20 +136,20 @@ test("full page uses the reviewed row contract and three default columns", async
 
 test("search preserves ancestor context, recovers from no results, and expansion works", async ({ page }) => {
   await openPage(page);
-  await page.getByRole("button", { name: "Collapse all tasks" }).click();
+  await page.getByRole("button", { name: "收起所有任务" }).click();
   await expect(rows(page)).toHaveCount(6);
-  await page.getByRole("button", { name: "Expand all tasks" }).click();
+  await page.getByRole("button", { name: "展开所有任务" }).click();
   await expect(rows(page)).toHaveCount(10);
-  await page.getByRole("textbox", { name: "Search tasks", exact: true }).fill("expired credential");
+  await page.getByRole("textbox", { name: "搜索任务", exact: true }).fill("expired credential");
   await expect(rows(page)).toHaveCount(3);
   await expect(page.locator(".design-task-results")).toHaveText("1 matching task · Parent tasks included for context");
   await expect(rows(page).locator('[data-slot="task-row-title"]')).toHaveText(["Improve connector reliability", "Design reconnect and recovery flows", /Document connector recovery behavior/]);
-  await page.getByRole("textbox", { name: "Search tasks", exact: true }).fill("no matching task exists");
+  await page.getByRole("textbox", { name: "搜索任务", exact: true }).fill("no matching task exists");
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText("No tasks match this view", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Clear filters", exact: true }).click();
   await expect(rows(page)).toHaveCount(10);
-  await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "搜索任务", exact: true })).toHaveValue("");
 });
 
 test("views change the collection while keeping task families together", async ({ page }) => {
@@ -189,19 +189,19 @@ test("production filters operate on fixtures and list preferences survive board 
   await page.keyboard.press("Escape");
   await expect(page.locator(".design-task-results")).toHaveText("2 matching tasks · Parent tasks included for context");
   await expect(rows(page)).toHaveCount(3);
-  await page.getByRole("button", { name: "Board view", exact: true }).click();
+  await page.getByRole("button", { name: "看板视图", exact: true }).click();
   await expect(page.locator(".design-task-board")).toBeVisible();
   await expect(page.locator(".design-task-list-panel")).toBeHidden();
-  await expect(page.getByRole("button", { name: "Collapse all tasks", exact: true })).toBeDisabled();
-  await page.getByRole("button", { name: "List view", exact: true }).click();
+  await expect(page.getByRole("button", { name: "收起所有任务", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "列表视图", exact: true }).click();
   await expect(rows(page)).toHaveCount(3);
-  await expect(page.getByRole("columnheader")).toHaveText(["Task", "Task ID", "Last updated"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["任务", "任务 ID", "最近更新"]);
 });
 
 test("refreshed filters use five searchable peer groups and the shared popover shadow", async ({ page }, testInfo) => {
   await openPage(page);
-  await page.getByRole("button", { name: "Columns", exact: true }).click();
-  const shadow = await page.getByRole("menu", { name: "Columns", exact: true }).evaluate(element => getComputedStyle(element).boxShadow);
+  await page.getByRole("button", { name: "列", exact: true }).click();
+  const shadow = await page.getByRole("menu", { name: "列", exact: true }).evaluate(element => getComputedStyle(element).boxShadow);
   await page.keyboard.press("Escape");
   await page.locator(".design-toolbar-filter > button").click();
   const filters = page.getByRole("dialog", { name: "Filters", exact: true });
@@ -253,7 +253,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
 
 test("New Task opens the shared task composer", async ({ page }) => {
   await openPage(page);
-  await page.getByRole("toolbar", { name: "Task list controls" }).getByRole("button", { name: "New Task", exact: true }).click();
+  await page.getByRole("toolbar", { name: "任务列表控件" }).getByRole("button", { name: "New Task", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Create task", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -262,7 +262,7 @@ test("New Task opens the shared task composer", async ({ page }) => {
 
 test("board has one horizontal scroll owner and fades only its clipped edges", async ({ page }, testInfo) => {
   await openPage(page);
-  await page.getByRole("button", { name: "Board view", exact: true }).click();
+  await page.getByRole("button", { name: "看板视图", exact: true }).click();
   const board = page.locator(".design-task-board");
   const viewport = board.locator(".horizontal-scroll-viewport");
   const scroll = board.getByRole("region", { name: "Task board columns", exact: true });
@@ -348,7 +348,7 @@ test("organization, account, Views and Columns share the refreshed flyout appear
     { trigger: "打开账户菜单", role: "dialog", name: "Account", option: "Settings", optionRole: "link", screenshot: "flyout-account" },
     // Radix names this menu from its trigger, so the accessible name changes with the selected view.
     { trigger: "Task view: All tasks", role: "menu", name: undefined, option: "Unread", optionRole: "menuitemradio", screenshot: "flyout-views" },
-    { trigger: "Columns", role: "menu", name: "Columns", option: "Created by", optionRole: "menuitemcheckbox", screenshot: "flyout-columns" },
+    { trigger: "列", role: "menu", name: "列", option: "创建者", optionRole: "menuitemcheckbox", screenshot: "flyout-columns" },
   ] as const;
   let sharedShadow: string | undefined;
   for (const scenario of scenarios) {
@@ -391,14 +391,14 @@ test("separate sidebar search target opens the production global palette", async
   const organizationBounds = (await organization.boundingBox())!;
   expect((await search.boundingBox())!.x).toBeGreaterThanOrEqual(organizationBounds.x + organizationBounds.width);
   await search.click();
-  const input = page.getByPlaceholder("Search tasks, agents, projects...", { exact: true });
+  const input = page.getByPlaceholder("搜索任务、智能体和项目...", { exact: true });
   await expect(input).toBeVisible();
   await expect(page.getByText("Organizations", { exact: true })).toBeHidden();
   await input.fill("Codex");
   await expect(page.getByRole("option", { name: /CodexCoder/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(input).toBeHidden();
-  await expect(page.getByRole("textbox", { name: "Search tasks", exact: true })).toHaveValue("");
+  await expect(page.getByRole("textbox", { name: "搜索任务", exact: true })).toHaveValue("");
 });
 
 test("sidebar truncated labels share the table marquee and fade without extra tab stops", async ({ page }) => {
@@ -463,12 +463,12 @@ test("all-columns layout clips inside the table at a narrower desktop width", as
   const overflow = await page.locator(".task-list-columns-scroll").evaluate(element => ({ table: element.scrollWidth > element.clientWidth, page: document.documentElement.scrollWidth > window.innerWidth }));
   expect(overflow).toEqual({ table: true, page: false });
   await expect(page.locator(".design-toolbar-actions")).toBeInViewport();
-  await page.getByRole("button", { name: "Task ID: sort ascending", exact: true }).click();
+  await page.getByRole("button", { name: "任务 ID: sort ascending", exact: true }).click();
   await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(1);
-  await page.getByRole("button", { name: "Columns", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Reset defaults", exact: true }).click();
+  await page.getByRole("button", { name: "列", exact: true }).click();
+  await page.getByRole("menuitem", { name: "恢复默认设置", exact: true }).click();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("columnheader")).toHaveText(["Task", "Task ID", "Last updated"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["任务", "任务 ID", "最近更新"]);
   await expect(page.locator('.task-list-sort-button[data-active="true"]')).toHaveCount(0);
   await expect(page.locator('[data-slot="task-list-sort-direction"]')).toHaveCount(0);
   await expect(page.locator('[role="columnheader"][aria-sort="none"]')).toHaveCount(3);
