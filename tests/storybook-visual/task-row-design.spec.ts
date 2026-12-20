@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1512, height: 862 } });
 
 function rowFor(page: Page, number: number): Locator {
   return page.locator('[data-slot="task-row"]').filter({
-    has: page.getByRole("link", { name: new RegExp(`^Open PAP-${number}:`) }),
+    has: page.getByRole("link", { name: new RegExp(`^打开 PAP-${number}：`) }),
   });
 }
 
@@ -49,10 +49,10 @@ test("playground changes density and width independently without losing hierarch
       expect(fit).toBe(true);
     }
   }
-  await page.getByRole("button", { name: "收起 Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true }).click();
   await widths.getByRole("button", { name: "Narrow", exact: true }).click();
   await expect(preview.locator('[data-slot="task-row"]')).toHaveCount(5);
-  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
   await expect(preview.locator('[data-slot="task-row"]')).toHaveCount(9);
   await page.mouse.move(0, 0);
   await page.screenshot({ path: testInfo.outputPath("task-row-playground.png"), fullPage: true });
@@ -91,7 +91,7 @@ test("summary rows fit narrow containers without changing density or read typogr
   expect(await title.evaluate(element => getComputedStyle(element).color)).not.toBe(originalColor);
   await page.mouse.move(0, 0);
   await expect(title).not.toHaveAttribute("data-revealing");
-  const link = list.getByRole("link", { name: `Open PAP-431: ${longTitle}`, exact: true });
+  const link = list.getByRole("link", { name: `打开 PAP-431：${longTitle}`, exact: true });
   await link.focus();
   await expect(title).toHaveAttribute("data-revealing", "true");
   await link.press("Escape");
@@ -315,10 +315,10 @@ test("headers sort both ways without separating subtasks from their parents", as
   await expect(taskId).toHaveAttribute("aria-sort", "descending");
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await expect(rowFor(page, 431).locator('[data-slot="task-row-tree-guide"]')).toHaveCount(2);
-  const collapse = page.getByRole("button", { name: "收起 Improve connector reliability", exact: true });
+  const collapse = page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true });
   await collapse.click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428"]);
-  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await taskId.getByRole("button").focus();
   await page.keyboard.press("Enter");
@@ -592,10 +592,10 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await expect(menu).toBeHidden();
   await expect(rowFor(page, 428).locator('[data-slot="task-row-content"]')).toBeHidden();
   await expect(rowFor(page, 428).getByRole("img", { name: "In Progress", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "收起 Improve connector reliability", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "收起 Improve connector reliability", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(0);
-  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(1);
 
   await settings.click();
@@ -667,7 +667,7 @@ test("truncated titles scroll once, hold their end, and reset immediately; row a
   await expect(title).toHaveCSS("text-overflow", "ellipsis");
 
   // Reach the long-title link using the keyboard from the preceding disclosure.
-  const childDisclosure = page.getByRole("button", { name: "收起 Design reconnect and recovery flows" });
+  const childDisclosure = page.getByRole("button", { name: "Collapse Design reconnect and recovery flows" });
   await childDisclosure.focus();
   await page.keyboard.press("Tab");
   await expect(rowFor(page, 430).locator('[data-slot="task-row-status"]')).toBeFocused();
@@ -684,13 +684,13 @@ test("truncated titles scroll once, hold their end, and reset immediately; row a
   await expect(rowFor(page, 431)).toHaveCount(0);
   await expect(rowFor(page, 432)).toBeVisible();
   await expect(route).toHaveText("/PAP/storybook");
-  await page.getByRole("button", { name: "展开 Design reconnect and recovery flows" }).click();
+  await page.getByRole("button", { name: "Expand Design reconnect and recovery flows" }).click();
   await expect(rowFor(page, 431)).toBeVisible();
-  await page.getByRole("button", { name: "收起 Improve connector reliability" }).click();
+  await page.getByRole("button", { name: "Collapse Improve connector reliability" }).click();
   await expect(rowFor(page, 429)).toHaveCount(0);
   await expect(rowFor(page, 431)).toHaveCount(0);
   await expect(route).toHaveText("/PAP/storybook");
-  const rootDisclosure = page.getByRole("button", { name: "展开 Improve connector reliability" });
+  const rootDisclosure = page.getByRole("button", { name: "Expand Improve connector reliability" });
   await rootDisclosure.focus();
   await page.keyboard.press("Space");
   await expect(rowFor(page, 431)).toBeVisible();

@@ -39,7 +39,7 @@ test("toolbar outlines remain opaque and consistent across control fills without
   await expect.poll(() => controls[0].evaluate(element => getComputedStyle(element).boxShadow)).toContain("/ 0.2)");
   expect(await controls[0].evaluate(element => getComputedStyle(element).boxShadow)).toContain("3px");
   await controls[4].click();
-  const popover = page.getByRole("dialog", { name: "Filters", exact: true });
+  const popover = page.getByRole("dialog", { name: "筛选条件", exact: true });
   await expect(popover).toBeVisible();
   const popoverBorder = await popover.evaluate(element => getComputedStyle(element).borderTopColor);
   expect(popoverBorder).toContain("/ 0.1"); // Surface borders keep the translucent foundation token.
@@ -58,7 +58,7 @@ test("tabbing through the toolbar shows the shared foreground edge and halo on e
     toolbar.getByRole("button", { name: "看板视图", exact: true }),
     toolbar.getByRole("button", { name: "收起所有任务", exact: true }),
     toolbar.locator(".design-toolbar-filter > button"),
-    toolbar.getByRole("button", { name: "New Task", exact: true }),
+    toolbar.getByRole("button", { name: "新建任务", exact: true }),
   ]) {
     await page.keyboard.press("Tab");
     await expect(control).toBeFocused();
@@ -204,7 +204,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
   const shadow = await page.getByRole("menu", { name: "列", exact: true }).evaluate(element => getComputedStyle(element).boxShadow);
   await page.keyboard.press("Escape");
   await page.locator(".design-toolbar-filter > button").click();
-  const filters = page.getByRole("dialog", { name: "Filters", exact: true });
+  const filters = page.getByRole("dialog", { name: "筛选条件", exact: true });
   await expect(filters).toHaveCSS("box-shadow", shadow);
   await expect(filters).toHaveCSS("background-color", "rgb(26, 26, 26)");
   await expect(filters.getByRole("heading", { level: 3 })).toHaveText(["Status", "Project", "Creator", "Assignee", "Label"]);
@@ -253,7 +253,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
 
 test("New Task opens the shared task composer", async ({ page }) => {
   await openPage(page);
-  await page.getByRole("toolbar", { name: "任务列表控件" }).getByRole("button", { name: "New Task", exact: true }).click();
+  await page.getByRole("toolbar", { name: "任务列表控件" }).getByRole("button", { name: "新建任务", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Create task", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -300,15 +300,15 @@ test("board has one horizontal scroll owner and fades only its clipped edges", a
 
 test("production organization switcher changes selection without leaking task fixtures", async ({ page }, testInfo) => {
   await openPage(page);
-  await page.getByRole("button", { name: "Open Paperclip Storybook organization switcher", exact: true }).click();
+  await page.getByRole("button", { name: "打开 Paperclip Storybook 组织切换器", exact: true }).click();
   await expect(page.getByText("Organizations", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("task-list-organization-menu.png"), fullPage: true });
   await page.getByRole("menuitem", { name: /Research Bureau/ }).click();
-  await expect(page.getByRole("button", { name: "Open Research Bureau organization switcher", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "打开 Research Bureau 组织切换器", exact: true })).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText("No tasks in this organization", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Open Research Bureau organization switcher", exact: true }).click();
+  await page.getByRole("button", { name: "打开 Research Bureau 组织切换器", exact: true }).click();
   await page.getByRole("menuitem", { name: /Paperclip Storybook/ }).click();
   await expect(rows(page)).toHaveCount(10);
 });
@@ -344,7 +344,7 @@ test("production account menu fits profile, settings, Invite and theme actions",
 test("organization, account, Views and Columns share the refreshed flyout appearance", async ({ page }, testInfo) => {
   await openPage(page);
   const scenarios = [
-    { trigger: "Open Paperclip Storybook organization switcher", role: "menu", name: /organization switcher/, option: /Research Bureau/, optionRole: "menuitem", screenshot: "flyout-organizations" },
+    { trigger: "打开 Paperclip Storybook 组织切换器", role: "menu", name: /组织切换器/, option: /Research Bureau/, optionRole: "menuitem", screenshot: "flyout-organizations" },
     { trigger: "打开账户菜单", role: "dialog", name: "Account", option: "Settings", optionRole: "link", screenshot: "flyout-account" },
     // Radix names this menu from its trigger, so the accessible name changes with the selected view.
     { trigger: "Task view: All tasks", role: "menu", name: undefined, option: "Unread", optionRole: "menuitemradio", screenshot: "flyout-views" },
@@ -385,7 +385,7 @@ test("organization, account, Views and Columns share the refreshed flyout appear
 
 test("separate sidebar search target opens the production global palette", async ({ page }) => {
   await openPage(page);
-  const organization = page.getByRole("button", { name: "Open Paperclip Storybook organization switcher", exact: true });
+  const organization = page.getByRole("button", { name: "打开 Paperclip Storybook 组织切换器", exact: true });
   const search = page.getByRole("button", { name: "Global search", exact: true });
   await expect(organization.locator("svg.lucide-chevrons-up-down")).toHaveCount(0);
   const organizationBounds = (await organization.boundingBox())!;
@@ -404,7 +404,7 @@ test("separate sidebar search target opens the production global palette", async
 test("sidebar truncated labels share the table marquee and fade without extra tab stops", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await openPage(page);
-  const organization = page.getByRole("button", { name: "Open Paperclip Storybook organization switcher", exact: true });
+  const organization = page.getByRole("button", { name: "打开 Paperclip Storybook 组织切换器", exact: true });
   const label = organization.locator("[data-cell-marquee]");
   const recent = page.locator(".design-sidebar-recents a").first().locator("[data-cell-marquee]");
   for (const text of [label, recent]) {
