@@ -44,8 +44,17 @@ for (const mobile of [false, true]) test(`Mine retains Inbox behavior inside Tas
     await expect(readRow.locator('[data-slot="task-row-title"]')).not.toHaveClass(/font-semibold/);
     await expect(page.getByRole("link", { name: /^收件箱(?:,|$)/ }).first()).toHaveAttribute("href", `/${company.issuePrefix}/decisions`);
 
-    await page.getByRole("button", { name: "Columns", exact: true }).click();
-    const creatorColumn = page.getByRole("menuitemcheckbox", { name: /^Kicked off by/ });
+    await page.getByRole("button", { name: "全部标记为已读", exact: true }).click();
+    const confirm = page.getByRole("dialog", { name: "将全部标记为已读？" });
+    await expect(confirm).toContainText("1 个未读项目");
+    await confirm.getByRole("button", { name: "全部标记为已读", exact: true }).click();
+    await expect(unreadRow).not.toHaveAttribute("data-unread", "true");
+    await json(await request.delete(`/api/issues/${unread.id}/read`));
+    await page.reload();
+    await expect(unreadRow).toHaveAttribute("data-unread", "true");
+
+    await page.getByRole("button", { name: "列", exact: true }).click();
+    const creatorColumn = page.getByRole("menuitemcheckbox", { name: /^创建者/ });
     await creatorColumn.click();
     await expect(creatorColumn).toBeChecked();
     await page.keyboard.press("Escape");
@@ -55,7 +64,7 @@ for (const mobile of [false, true]) test(`Mine retains Inbox behavior inside Tas
     await page.reload();
     await expect(unreadRow).toBeVisible();
     await expect(mine.getByText("No project", { exact: true }).first()).toBeVisible();
-    await page.getByRole("button", { name: "Columns", exact: true }).click();
+    await page.getByRole("button", { name: "列", exact: true }).click();
     await expect(creatorColumn).toBeChecked();
     await page.keyboard.press("Escape");
     await page.locator('button[title="分组"]').click();

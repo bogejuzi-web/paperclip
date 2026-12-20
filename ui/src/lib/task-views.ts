@@ -52,24 +52,24 @@ export interface TaskViewGroup {
 
 export const TASK_VIEW_GROUPS: TaskViewGroup[] = [
   {
-    label: "My work",
+    label: "我的工作",
     views: [
-      { key: "mine", label: "Mine", surface: "inbox", inboxTab: "mine", hint: "Assigned to you or waiting on you" },
-      { key: "unread", label: "Unread", surface: "inbox", inboxTab: "unread", hint: "Tasks you touched with new activity" },
-      { key: "blocked", label: "Blocked", surface: "inbox", inboxTab: "blocked", hint: "Blocked tasks, grouped by blocker" },
-      { key: "recent", label: "Recent", surface: "inbox", inboxTab: "recent", hint: "Everything you touched lately" },
-      { key: "everything", label: "Everything", surface: "inbox", inboxTab: "all", hint: "Tasks, approvals, failed runs and join requests" },
-      { key: "archived", label: "Archived", surface: "issues", statuses: [], hint: "Tasks archived for you" },
+      { key: "mine", label: "我的", surface: "inbox", inboxTab: "mine", hint: "分配给你或等待你处理的任务" },
+      { key: "unread", label: "未读", surface: "inbox", inboxTab: "unread", hint: "你参与过且有新动态的任务" },
+      { key: "blocked", label: "受阻", surface: "inbox", inboxTab: "blocked", hint: "按阻碍原因分组的任务" },
+      { key: "recent", label: "最近", surface: "inbox", inboxTab: "recent", hint: "最近参与的所有事项" },
+      { key: "everything", label: "全部事项", surface: "inbox", inboxTab: "all", hint: "任务、审批、失败的运行和加入请求" },
+      { key: "archived", label: "已归档", surface: "issues", statuses: [], hint: "为你归档的任务" },
     ],
   },
   {
-    label: "Organization",
+    label: "组织",
     views: [
-      { key: "needs_attention", label: "Needs attention", surface: "issues", statuses: [], hint: "Tasks with pending decisions", coordinatorOnly: true },
-      { key: "all", label: "All tasks", surface: "issues", statuses: [], hint: "Every task in the organization" },
-      { key: "active", label: "Active", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "Open tasks, running or not" },
-      { key: "backlog", label: "Backlog", surface: "issues", statuses: ["backlog"], hint: "Not started yet" },
-      { key: "done", label: "Done", surface: "issues", statuses: ["done", "cancelled"], hint: "Completed and cancelled" },
+      { key: "needs_attention", label: "需要关注", surface: "issues", statuses: [], hint: "等待决策的任务", coordinatorOnly: true },
+      { key: "all", label: "所有任务", surface: "issues", statuses: [], hint: "组织中的所有任务" },
+      { key: "active", label: "进行中", surface: "issues", statuses: ["todo", "in_progress", "monitoring", "in_review", "blocked"], hint: "未关闭的任务，包括正在运行和未运行的任务" },
+      { key: "backlog", label: "待办", surface: "issues", statuses: ["backlog"], hint: "尚未开始" },
+      { key: "done", label: "已完成", surface: "issues", statuses: ["done", "cancelled"], hint: "已完成和已取消的任务" },
     ],
   },
 ];

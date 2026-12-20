@@ -31,27 +31,27 @@ import { taskStatusIconProps } from "@/lib/task-status-presentation";
 export const issueTrailingColumns: InboxIssueColumn[] = ["assignee", "kickedOffBy", "project", "workspace", "parent", "labels", "updated"];
 
 const issueColumnLabels: Record<InboxIssueColumn, string> = {
-  status: "Status",
+  status: "状态",
   id: "ID",
-  assignee: "Responsible",
-  kickedOffBy: "Kicked off by",
-  project: "Project",
-  workspace: "Workspace",
-  parent: "Parent task",
-  labels: "Tags",
-  updated: "Last updated",
+  assignee: "负责人",
+  kickedOffBy: "创建者",
+  project: "项目",
+  workspace: "工作区",
+  parent: "父任务",
+  labels: "标签",
+  updated: "最近更新",
 };
 
 const issueColumnDescriptions: Record<InboxIssueColumn, string> = {
-  status: "Task state chip on the left edge.",
-  id: "Ticket identifier like PAP-1009.",
-  assignee: "Responsible agent or user.",
-  kickedOffBy: "User or agent who created the task.",
-  project: "Linked project pill with its color.",
-  workspace: "Execution or project workspace used for the task.",
-  parent: "Parent task identifier and title.",
-  labels: "Task labels and tags.",
-  updated: "Latest visible activity time.",
+  status: "左侧的任务状态标记。",
+  id: "任务标识，例如 PAP-1009。",
+  assignee: "负责的智能体或用户。",
+  kickedOffBy: "创建任务的用户或智能体。",
+  project: "关联项目及其颜色。",
+  workspace: "任务使用的执行工作区或项目工作区。",
+  parent: "父任务标识和标题。",
+  labels: "任务标签。",
+  updated: "最近一次可见活动的时间。",
 };
 
 export function issueColumnDescription(
@@ -59,10 +59,10 @@ export function issueColumnDescription(
   presentation: "legacy" | "task" = "legacy",
 ): string {
   if (column === "id" && presentation === "task") {
-    return "Task identifier like PAP-1009 on the trailing edge.";
+    return "右侧的任务标识，例如 PAP-1009。";
   }
   if (column === "status" && presentation === "task") {
-    return "Task state icon on the leading edge.";
+    return "左侧的任务状态图标。";
   }
   return issueColumnDescriptions[column];
 }
@@ -72,7 +72,7 @@ export function issueActivityTimestamp(issue: Issue): string {
 }
 
 export function issueActivityText(issue: Issue): string {
-  return `Updated ${issueActivityTimestamp(issue)}`;
+  return `更新于 ${issueActivityTimestamp(issue)}`;
 }
 
 function issueTrailingGridTemplate(columns: InboxIssueColumn[]): string {
@@ -118,17 +118,17 @@ export function IssueColumnPicker({
           variant={iconOnly ? "outline" : "ghost"}
           size={iconOnly ? "icon" : "sm"}
           className={iconOnly ? "h-8 w-8 shrink-0" : "hidden h-8 shrink-0 px-2 text-xs sm:inline-flex"}
-          title="Columns"
+          title="列"
         >
           <Columns3 className={iconOnly ? "h-3.5 w-3.5" : "mr-1 h-3.5 w-3.5"} />
-          {!iconOnly && "Columns"}
+          {!iconOnly && "列"}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-(--sz-300px) rounded-xl border-border/70 p-1.5 shadow-xl shadow-black/10">
         <DropdownMenuLabel className="px-2 pb-1 pt-1.5">
           <div className="space-y-1">
             <div className="text-(length:--text-nano) font-semibold uppercase tracking-(--tracking-caps) text-muted-foreground">
-              Desktop task rows
+              桌面任务行
             </div>
             <div className="text-sm font-medium text-foreground">
               {title}
@@ -163,10 +163,10 @@ export function IssueColumnPicker({
           >
             <span className="flex flex-col gap-0.5">
               <span className="text-sm font-medium text-foreground">
-                Date group separators
+                日期分组分隔线
               </span>
               <span className="text-xs leading-relaxed text-muted-foreground">
-                Show Today, Yesterday, and Earlier rules on newest-first task lists.
+                在按时间倒序排列的任务列表中显示今天、昨天和更早的分隔线。
               </span>
             </span>
           </DropdownMenuCheckboxItem>
@@ -176,8 +176,8 @@ export function IssueColumnPicker({
           onSelect={onResetColumns}
           className="rounded-lg px-3 py-2 text-sm"
         >
-          Reset defaults
-          <span className="ml-auto text-xs text-muted-foreground">status, id, updated</span>
+          恢复默认设置
+          <span className="ml-auto text-xs text-muted-foreground">状态、标识、更新时间</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

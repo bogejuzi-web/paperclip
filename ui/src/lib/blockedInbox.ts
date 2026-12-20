@@ -38,27 +38,27 @@ export const BLOCKED_REASON_VARIANT_ORDER: BlockedReasonVariant[] = [
 ];
 
 export const BLOCKED_VARIANT_LABELS: Record<BlockedReasonVariant, string> = {
-  needs_decision: "Needs decision",
-  stalled: "Blocked chain stalled",
-  needs_attention: "Needs attention",
-  recovery_required: "Recovery required",
-  external_wait: "External wait",
-  owner_paused: "Owner paused",
+  needs_decision: "需要决策",
+  stalled: "阻碍链已停滞",
+  needs_attention: "需要关注",
+  recovery_required: "需要恢复",
+  external_wait: "等待外部操作",
+  owner_paused: "负责人已暂停",
 };
 
 const REASON_LABELS: Record<IssueBlockedInboxReason, string> = {
-  pending_board_decision: "Awaiting a decision",
-  pending_user_decision: "Pending user decision",
-  missing_successful_run_disposition: "Pick disposition",
-  blocked_chain_stalled: "Blocked chain stalled",
-  blocked_by_unassigned_issue: "Unassigned blocker",
-  blocked_by_assigned_backlog_issue: "Parked blocker",
-  blocked_by_cancelled_issue: "Cancelled blocker",
-  in_review_without_action_path: "Review without action path",
-  invalid_review_participant: "Invalid review participant",
-  open_recovery_issue: "Recovery in progress",
-  external_owner_action: "External owner action",
-  blocked_by_uninvokable_assignee: "Owner paused",
+  pending_board_decision: "等待决策",
+  pending_user_decision: "等待用户决策",
+  missing_successful_run_disposition: "选择处理方式",
+  blocked_chain_stalled: "阻碍链已停滞",
+  blocked_by_unassigned_issue: "未分配的阻碍任务",
+  blocked_by_assigned_backlog_issue: "暂缓的阻碍任务",
+  blocked_by_cancelled_issue: "已取消的阻碍任务",
+  in_review_without_action_path: "审查缺少处理途径",
+  invalid_review_participant: "无效的审查参与者",
+  open_recovery_issue: "正在恢复",
+  external_owner_action: "等待外部负责人操作",
+  blocked_by_uninvokable_assignee: "负责人已暂停",
 };
 
 const SEVERITY_RANK: Record<IssueBlockedInboxSeverity, number> = {
@@ -75,7 +75,7 @@ export function blockedReasonVariant(reason: IssueBlockedInboxReason): BlockedRe
 }
 
 export function blockedReasonLabel(reason: IssueBlockedInboxReason): string {
-  return REASON_LABELS[reason] ?? "Stopped";
+  return REASON_LABELS[reason] ?? "已停止";
 }
 
 export function blockedVariantLabel(variant: BlockedReasonVariant): string {
@@ -110,14 +110,14 @@ export type BlockedInboxGroupBy = "blocker_type" | "none";
 export type BlockedInboxSort = "urgency" | "most_recent" | "longest_stopped";
 
 export const BLOCKED_GROUP_OPTIONS: readonly [BlockedInboxGroupBy, string][] = [
-  ["blocker_type", "Blocker type"],
-  ["none", "None"],
+  ["blocker_type", "阻碍类型"],
+  ["none", "无"],
 ];
 
 export const BLOCKED_SORT_OPTIONS: readonly [BlockedInboxSort, string][] = [
-  ["urgency", "Most urgent"],
-  ["most_recent", "Most recent"],
-  ["longest_stopped", "Longest stopped"],
+  ["urgency", "最紧急"],
+  ["most_recent", "最近"],
+  ["longest_stopped", "受阻时间最长"],
 ];
 
 export interface BlockedInboxGroup {
