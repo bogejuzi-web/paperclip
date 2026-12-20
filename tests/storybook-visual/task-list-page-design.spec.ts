@@ -254,10 +254,10 @@ test("refreshed filters use five searchable peer groups and the shared popover s
 test("New Task opens the shared task composer", async ({ page }) => {
   await openPage(page);
   await page.getByRole("toolbar", { name: "任务列表控件" }).getByRole("button", { name: "新建任务", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Create task", exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "新建任务", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "创建任务", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "New task", exact: true })).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "新建任务", exact: true })).toBeHidden();
 });
 
 test("board has one horizontal scroll owner and fades only its clipped edges", async ({ page }, testInfo) => {
@@ -301,8 +301,8 @@ test("board has one horizontal scroll owner and fades only its clipped edges", a
 test("production organization switcher changes selection without leaking task fixtures", async ({ page }, testInfo) => {
   await openPage(page);
   await page.getByRole("button", { name: "打开 Paperclip Storybook 组织切换器", exact: true }).click();
-  await expect(page.getByText("Organizations", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Edit", exact: true })).toBeVisible();
+  await expect(page.getByText("组织", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "编辑", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("task-list-organization-menu.png"), fullPage: true });
   await page.getByRole("menuitem", { name: /Research Bureau/ }).click();
   await expect(page.getByRole("button", { name: "打开 Research Bureau 组织切换器", exact: true })).toBeVisible();
@@ -317,14 +317,14 @@ test("production account menu fits profile, settings, Invite and theme actions",
   await openPage(page);
   const trigger = page.getByRole("button", { name: "打开账户菜单", exact: true });
   await trigger.click();
-  await expect(page.getByRole("link", { name: "View profile", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
-  const invite = page.getByRole("link", { name: "Invite", exact: true });
+  await expect(page.getByRole("link", { name: "查看个人资料", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "设置", exact: true })).toBeVisible();
+  const invite = page.getByRole("link", { name: "邀请成员", exact: true });
   await expect(invite).toBeVisible();
   await expect(invite).toHaveAttribute("href", /\/company\/settings\/members\?tab=invites$/);
-  await expect(page.getByRole("link", { name: "Documentation", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "文档", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch to light mode", exact: true })).toBeVisible();
-  const account = page.getByRole("dialog", { name: "Account", exact: true });
+  const account = page.getByRole("dialog", { name: "账户", exact: true });
   await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText("R");
   const content = await account.evaluate(menu => {
     const last = menu.querySelector('[data-flyout-options] > button:last-of-type')!;
@@ -334,7 +334,7 @@ test("production account menu fits profile, settings, Invite and theme actions",
   expect(content.bottomGap).toBe(13);
   await page.screenshot({ path: testInfo.outputPath("task-list-account-menu.png"), fullPage: true });
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("link", { name: "View profile", exact: true })).toBeHidden();
+  await expect(page.getByRole("link", { name: "查看个人资料", exact: true })).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
   await invite.click();
@@ -345,7 +345,7 @@ test("organization, account, Views and Columns share the refreshed flyout appear
   await openPage(page);
   const scenarios = [
     { trigger: "打开 Paperclip Storybook 组织切换器", role: "menu", name: /组织切换器/, option: /Research Bureau/, optionRole: "menuitem", screenshot: "flyout-organizations" },
-    { trigger: "打开账户菜单", role: "dialog", name: "Account", option: "Settings", optionRole: "link", screenshot: "flyout-account" },
+    { trigger: "打开账户菜单", role: "dialog", name: "账户", option: "设置", optionRole: "link", screenshot: "flyout-account" },
     // Radix names this menu from its trigger, so the accessible name changes with the selected view.
     { trigger: "Task view: All tasks", role: "menu", name: undefined, option: "Unread", optionRole: "menuitemradio", screenshot: "flyout-views" },
     { trigger: "列", role: "menu", name: "列", option: "创建者", optionRole: "menuitemcheckbox", screenshot: "flyout-columns" },
@@ -393,7 +393,7 @@ test("separate sidebar search target opens the production global palette", async
   await search.click();
   const input = page.getByPlaceholder("搜索任务、智能体和项目...", { exact: true });
   await expect(input).toBeVisible();
-  await expect(page.getByText("Organizations", { exact: true })).toBeHidden();
+  await expect(page.getByText("组织", { exact: true })).toBeHidden();
   await input.fill("Codex");
   await expect(page.getByRole("option", { name: /CodexCoder/ })).toBeVisible();
   await page.keyboard.press("Escape");

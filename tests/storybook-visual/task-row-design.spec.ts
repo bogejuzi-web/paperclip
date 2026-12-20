@@ -263,7 +263,7 @@ test("all nine columns use sm text and align through nesting and horizontal scro
     expect(title!.x - status!.x - status!.width).toBe(8);
   }
   expect((await rowFor(page, 431).locator('[data-slot="task-row-title"]').boundingBox())!.x - rootTitle!.x).toBe(48);
-  await expect(rowFor(page, 455).locator('[data-column="assignee"]')).toHaveText("Unassigned");
+  await expect(rowFor(page, 455).locator('[data-column="assignee"]')).toHaveText("未分配");
   await expect(rowFor(page, 455).locator('[data-column="worktree"]')).toHaveText("—");
   await expect(rowFor(page, 431).locator('[data-column="parentTask"]')).toContainText("PAP-430");
   await expect(rowFor(page, 428).locator('[data-column="worktree"]')).toHaveText("codex/pap-428");
@@ -315,10 +315,10 @@ test("headers sort both ways without separating subtasks from their parents", as
   await expect(taskId).toHaveAttribute("aria-sort", "descending");
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await expect(rowFor(page, 431).locator('[data-slot="task-row-tree-guide"]')).toHaveCount(2);
-  const collapse = page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true });
+  const collapse = page.getByRole("button", { name: "收起 Improve connector reliability", exact: true });
   await collapse.click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428"]);
-  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
   await expect(ids).toHaveText(["PAP-455", "PAP-454", "PAP-428", "PAP-432", "PAP-430", "PAP-431", "PAP-429"]);
   await taskId.getByRole("button").focus();
   await page.keyboard.press("Enter");
@@ -592,10 +592,10 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await expect(menu).toBeHidden();
   await expect(rowFor(page, 428).locator('[data-slot="task-row-content"]')).toBeHidden();
   await expect(rowFor(page, 428).getByRole("img", { name: "In Progress", exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Collapse Improve connector reliability", exact: true }).click();
+  await expect(page.getByRole("button", { name: "收起 Improve connector reliability", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "收起 Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(0);
-  await page.getByRole("button", { name: "Expand Improve connector reliability", exact: true }).click();
+  await page.getByRole("button", { name: "展开 Improve connector reliability", exact: true }).click();
   await expect(rowFor(page, 431)).toHaveCount(1);
 
   await settings.click();
