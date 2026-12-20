@@ -207,7 +207,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
   const filters = page.getByRole("dialog", { name: "筛选条件", exact: true });
   await expect(filters).toHaveCSS("box-shadow", shadow);
   await expect(filters).toHaveCSS("background-color", "rgb(26, 26, 26)");
-  await expect(filters.getByRole("heading", { level: 3 })).toHaveText(["Status", "Project", "Creator", "Assignee", "Label"]);
+  await expect(filters.getByRole("heading", { level: 3 })).toHaveText(["状态", "项目", "创建者", "负责人", "标签"]);
   const geometry = await filters.locator(".task-filter-group").evaluateAll(groups => groups.map(group => {
     const bounds = group.getBoundingClientRect();
     return { x: bounds.x, y: bounds.y, width: bounds.width };
@@ -225,7 +225,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
 
   const projectSearch = filters.getByRole("textbox", { name: "Search projects", exact: true });
   await projectSearch.fill("no such project");
-  await expect(filters.getByText("No projects match.", { exact: true })).toBeVisible();
+  await expect(filters.getByText("没有匹配的项目。", { exact: true })).toBeVisible();
   await projectSearch.fill("Board");
   await filters.getByRole("checkbox", { name: "Board UI", exact: true }).click();
   await filters.getByRole("textbox", { name: "Search creators", exact: true }).fill("Scott");
@@ -235,7 +235,7 @@ test("refreshed filters use five searchable peer groups and the shared popover s
   await filters.getByRole("textbox", { name: "Search labels", exact: true }).fill("Design");
   await filters.getByRole("checkbox", { name: "Design system", exact: true }).click();
   await expect(rows(page).locator('[data-slot="task-row-title"]')).toHaveText(["Review budget notifications"]);
-  await filters.getByRole("button", { name: "Clear", exact: true }).click();
+  await filters.getByRole("button", { name: "清除", exact: true }).click();
   await expect(rows(page)).toHaveCount(10);
   for (const input of await filters.getByRole("textbox").all()) await expect(input).toHaveValue("");
   await expect(filters.getByRole("checkbox", { checked: true })).toHaveCount(0);

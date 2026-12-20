@@ -611,7 +611,10 @@ test("pinned Columns menu hides columns, retains alignment, and resets defaults"
   await expect(tags).not.toBeChecked();
   await tags.click();
   await expect(header.locator('[data-column]')).toHaveText(["任务", "任务 ID", "标签", "最近更新"]);
-  await expect(page.locator('[data-slot="task-row"] [data-column="tags"] [data-slot="badge"]').first()).toHaveCSS("background-color", "rgb(51, 51, 51)");
+  const tag = page.locator('[data-slot="task-row"]').filter({ has: page.locator('a[href="/PAP/issues/PAP-428"]') }).locator('[data-column="tags"]').getByTestId("unified-pill-ui");
+  await expect(tag).toHaveText("UI");
+  await expect(tag).toHaveAttribute("data-pill-kind", "tag");
+  await expect(tag).toHaveAttribute("data-label-swatch", "teal");
   await tags.click();
 
   // Leave only one column: the final choice is disabled until another is enabled.
