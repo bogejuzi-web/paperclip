@@ -680,6 +680,8 @@ test("truncated titles scroll once, hold their end, and reset immediately; row a
   await expect(title).toHaveAttribute("data-revealing", "true");
   await expect(link).toHaveCSS("outline-style", "solid");
   await expect(link).toHaveCSS("outline-width", "1px");
+  await expect.poll(() => link.evaluate(element => getComputedStyle(element).boxShadow)).toContain("3px");
+  expect(await link.evaluate(element => getComputedStyle(element).boxShadow)).toContain("/ 0.2)");
   await page.keyboard.press("Escape");
   await expect(title).not.toHaveAttribute("data-revealing");
 

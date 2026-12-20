@@ -4733,6 +4733,7 @@ html:has(.design-proposal-theme) :where([data-slot="input"], [data-slot="textare
   outline-offset: calc(-1 * var(--focus-ring-stroke-width));
   box-shadow: var(--focus-ring-shadow);
 }
+html:has(.design-proposal-theme) .task-row-refreshed .task-row-link:focus-visible,
 html:has(.design-proposal-theme) :where(.task-row-link, .task-row-status-link, .cell-marquee, .activity-row-refreshed, .task-list-sort-button, .design-page-content, .design-sidebar-recent-list, .design-sidebar a, .task-filter-search input):focus-visible {
   outline: var(--focus-ring-stroke-width) solid var(--ring);
   outline-offset: calc(-1 * var(--focus-ring-stroke-width));
