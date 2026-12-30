@@ -65,7 +65,7 @@ export async function createTaskThroughUi(input: {
     : `/${encodeURIComponent(input.issuePrefix)}/issues`;
   const newTask = input.requireExplicitTitle
     ? input.page.getByRole("button", { name: /^(?:Create task from this query|根据搜索内容创建任务)$/ })
-    : input.page.getByRole("button", { name: /^New task$/i }).first();
+    : input.page.getByRole("button", { name: /^新建任务$/ }).first();
   let bootstrapError: unknown;
   for (let bootstrapAttempt = 1; bootstrapAttempt <= 3; bootstrapAttempt += 1) {
     try {
@@ -88,9 +88,9 @@ export async function createTaskThroughUi(input: {
     );
   }
   await newTask.click();
-  const dialog = input.page.getByRole("dialog", { name: "New task", exact: true });
+  const dialog = input.page.getByRole("dialog", { name: "新建任务", exact: true });
   await expect(dialog).toBeVisible();
-  const titleInput = dialog.getByRole("textbox", { name: "Task title", exact: true });
+  const titleInput = dialog.getByRole("textbox", { name: "任务标题", exact: true });
   if (input.requireExplicitTitle) {
     await expect(titleInput).toBeVisible();
     await titleInput.fill(input.title);
@@ -112,7 +112,7 @@ export async function createTaskThroughUi(input: {
     // closed before the search field can be filled.
     const projectTrigger = dialog.getByRole("group", { name: "Task project and worktrees", exact: true }).getByRole("button").first();
     await projectTrigger.focus();
-    const projectSearch = input.page.getByPlaceholder(/^Search projects(?:…|\.\.\.)?$/i);
+    const projectSearch = input.page.getByPlaceholder(/^搜索项目(?:…|\.\.\.)?$/);
     await expect(projectSearch).toBeVisible({ timeout: 2_000 }).catch(async () => {
       if (await projectTrigger.getAttribute("aria-expanded") !== "true") await projectTrigger.click();
       await expect(projectSearch).toBeVisible();
@@ -139,7 +139,7 @@ export async function createTaskThroughUi(input: {
   const [response] = await Promise.all([
     input.page.waitForResponse(response => response.request().method() === "POST"
       && /^\/api\/companies\/[^/]+\/issues$/.test(new URL(response.url()).pathname)),
-    dialog.getByRole("button", { name: "Create task", exact: true }).click(),
+    dialog.getByRole("button", { name: "创建任务", exact: true }).click(),
   ]);
   expect(response.status()).toBe(201);
   const issue = await response.json() as { id: string; companyId: string; title: string; titleNeedsGeneration: boolean };

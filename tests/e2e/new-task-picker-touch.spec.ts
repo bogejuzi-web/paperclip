@@ -117,7 +117,7 @@ test("new-task assignee, model, and project sheets scroll by touch and retain th
     })),
   }));
   await page.goto(`/${company.issuePrefix}/dashboard`);
-  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("button", { name: "New Task", exact: true }).tap();
+  await page.getByRole("navigation", { name: "移动端导航" }).getByRole("button", { name: "新建任务", exact: true }).tap();
   const draft = page.getByRole("textbox", { name: "editable markdown" });
   await draft.fill("Keep this touch selection draft");
   const assigneeTrigger = page.getByRole("button", { name: "Select assignee", exact: true });
@@ -161,9 +161,9 @@ test("new-task assignee, model, and project sheets scroll by touch and retain th
   await expect(modelTrigger).toContainText("Touch Model 24");
   await expect(draft).toHaveText("Keep this touch selection draft");
 
-  const projectTrigger = page.getByRole("button", { name: "Project", exact: true });
+  const projectTrigger = page.getByRole("button", { name: "项目", exact: true });
   await projectTrigger.tap();
-  const projectPicker = page.getByRole("dialog", { name: "Select project", exact: true });
+  const projectPicker = page.getByRole("dialog", { name: "选择项目", exact: true });
   await page.setViewportSize({ width: 390, height: 430 });
   const projectList = projectPicker.locator("[data-mobile-entity-picker-list]");
   const lastProject = await swipeToLastOption(page, projectPicker, projectList, projectList.getByRole("button").filter({ hasText: "Touch Project 22" }));
@@ -180,7 +180,7 @@ test("new-task assignee, model, and project sheets scroll by touch and retain th
   await page.getByRole("searchbox", { name: "Search or paste a model ID" }).press("Escape");
   await expect(picker).toBeHidden();
   await expect(assigneeTrigger).toBeFocused();
-  await expect(page.getByRole("button", { name: "Create task", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "创建任务", exact: true })).toBeEnabled();
   await page.screenshot({ path: testInfo.outputPath("selected-mobile-picker-values.png") });
 
   // The desktop picker uses the same selected values and supports model search.
@@ -219,7 +219,7 @@ test.describe("desktop picker scrolling", () => {
       })),
     }));
     await page.goto(`/${company.issuePrefix}/dashboard`);
-    await page.getByRole("button", { name: "New Task", exact: true }).click();
+    await page.getByRole("button", { name: "新建任务", exact: true }).click();
     const draft = page.getByRole("textbox", { name: "editable markdown" });
     await draft.fill("Keep this mouse wheel selection draft");
 
@@ -244,8 +244,8 @@ test.describe("desktop picker scrolling", () => {
     await page.getByRole("button", { name: "Choose exact model" }).press("Escape");
     await expect(modelTrigger).toContainText("Wheel Model 24");
 
-    await page.getByRole("button", { name: "Project", exact: true }).click();
-    const projectPicker = page.getByRole("dialog", { name: "Select project", exact: true });
+    await page.getByRole("button", { name: "项目", exact: true }).click();
+    const projectPicker = page.getByRole("dialog", { name: "选择项目", exact: true });
     await wheelToBottom(projectPicker.locator("[data-mobile-entity-picker-list]"));
     await projectPicker.getByRole("button").filter({ hasText: "Wheel Project 22" }).click();
     await expect(projectPicker).toBeHidden();

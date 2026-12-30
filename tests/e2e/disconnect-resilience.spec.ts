@@ -217,7 +217,7 @@ test("a document edit stays visible and saves after a 20-second outage", async (
     await page.addInitScript(() => localStorage.setItem("paperclip:panel-visible", "true"));
     await page.goto(data.route);
     await expect(page.getByTestId("task-chat-history-content")).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: "Show properties", exact: true }).click();
+    await page.getByRole("button", { name: "显示属性", exact: true }).click();
     const panel = page.locator("aside").filter({ has: page.getByRole("button", { name: "Open a new tab", exact: true }) });
     await panel.getByRole("option", { name: "Artifacts", exact: true }).click();
     const document = panel.locator("#document-handoff");
@@ -247,7 +247,7 @@ test("a reload during a 20-second outage restores settings, sidebar and a recent
     await expect(page.getByTestId("issue-detail-header").getByRole("heading", { name: data.issue.title, exact: true })).toBeVisible();
     await expectCachedTask(page, data.issue);
     await page.getByRole("button", { name: "打开账户菜单", exact: true }).click();
-    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await page.getByRole("link", { name: "设置", exact: true }).click();
     await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
     await expect(page.locator('input[type="text"]').first()).toHaveValue(data.company.name);
     await expect.poll(() => page.evaluate(() => Object.keys(localStorage).some(key => key.startsWith("paperclip:query-cache:v1:") && key.endsWith(":root")))).toBe(true);
@@ -344,7 +344,7 @@ test("signing out clears saved query data before a later outage reload", async (
     await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(key =>
       key.startsWith("paperclip:query-cache:v1:") && !key.endsWith(":active")).length)).toBeGreaterThanOrEqual(8);
     await page.getByRole("button", { name: "打开账户菜单", exact: true }).click();
-    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await page.getByRole("link", { name: "设置", exact: true }).click();
     await expect(page.getByRole("heading", { name: "General", exact: true })).toBeVisible();
     await outage(page);
     await page.route("**/api/auth/get-session", route => signedOut ? route.fulfill({ status: 200, json: null }) : route.fallback());

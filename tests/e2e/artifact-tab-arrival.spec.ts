@@ -44,7 +44,7 @@ for (const mobile of [false, true]) {
       await page.getByRole("button", { name: "More actions", exact: true }).click();
       await page.getByRole("button", { name: "Properties", exact: true }).click();
     } else {
-      await page.getByRole("button", { name: "Show properties", exact: true }).click();
+      await page.getByRole("button", { name: "显示属性", exact: true }).click();
     }
     const panel = mobile ? page.getByTestId("mobile-task-side-panel") : page.locator("aside").filter({ has: page.getByRole("button", { name: "Open a new tab", exact: true }) });
     await panel.getByRole("option", { name: "Artifacts", exact: true }).click();

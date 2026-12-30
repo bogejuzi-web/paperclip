@@ -352,7 +352,7 @@ test.describe("Onboarding wizard", () => {
     await page.goto(`/${company.issuePrefix}/agents/all`);
     let duplicate: { id: string; name: string };
     for (let attempt = 0; attempt < 2; attempt++) {
-      await page.getByRole("toolbar", { name: "Agents controls" }).getByRole("button", { name: "New Agent", exact: true }).click();
+      await page.getByRole("toolbar", { name: "智能体控制" }).getByRole("button", { name: "新建智能体", exact: true }).click();
       await page.getByLabel("Agent name", { exact: true }).fill("Echo");
       const setupResponse = page.waitForResponse(result => result.request().method() === "POST" && result.url().endsWith(`/api/companies/${company.id}/agents`));
       await page.getByRole("button", { name: "Choose adapter", exact: true }).click();

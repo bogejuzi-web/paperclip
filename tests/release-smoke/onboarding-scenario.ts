@@ -43,16 +43,16 @@ export async function completeOnboarding(page: Page, {
   }
   const orgNameField = await openOnboarding(page);
   await orgNameField.fill(companyName);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "继续", exact: true }).click();
   const agentNameField = page.locator("#onboarding-agent-name");
   await expect(agentNameField).toBeVisible({ timeout: 20_000 });
   await agentNameField.fill(agentName);
 
-  const nextButton = page.getByRole("button", { name: "Next", exact: true });
+  const nextButton = page.getByRole("button", { name: "下一步", exact: true });
   await expect(nextButton).toBeEnabled({ timeout: 10_000 });
   await nextButton.click();
   await expect(
-    page.getByRole("heading", { name: "Connect a model" })
+    page.getByRole("heading", { name: "连接模型" })
   ).toBeVisible({ timeout: 20_000 });
 
   const companies = await getJson<Array<{ id: string; name: string }>>(
@@ -87,26 +87,26 @@ export async function completeOnboarding(page: Page, {
   }
 
   const claudeSourceTile = page
-    .getByRole("radiogroup", { name: "Model source" })
+    .getByRole("radiogroup", { name: "模型来源" })
     .getByRole("radio", { name: /Claude/ });
   await expect(claudeSourceTile).toBeVisible({ timeout: 10_000 });
   await claudeSourceTile.click();
   await page
-    .getByRole("button", { name: "Use API key instead", exact: true })
+    .getByRole("button", { name: "改用 API 密钥", exact: true })
     .click();
-  const apiKeyField = page.getByLabel("API key");
+  const apiKeyField = page.getByLabel("API 密钥");
   await expect(apiKeyField).toBeVisible({ timeout: 10_000 });
   await apiKeyField.fill(anthropicApiKey);
 
   const connectButton = page.getByRole("button", {
-    name: "Connect",
+    name: "连接",
     exact: true,
   });
   await expect(connectButton).toBeVisible({ timeout: 10_000 });
   await expect(connectButton).toBeEnabled({ timeout: 30_000 });
   await connectButton.click();
   const getStartedButton = page.getByRole("button", {
-    name: "Get started",
+    name: "开始使用",
     exact: true,
   });
   await expect(getStartedButton).toBeVisible({ timeout: 60_000 });

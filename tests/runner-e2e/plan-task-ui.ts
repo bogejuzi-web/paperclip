@@ -9,8 +9,8 @@ export async function createTaskFromPromptThroughUi(input: {
 }): Promise<{ id: string }> {
   const { page } = input;
   await page.goto(`/${encodeURIComponent(input.issuePrefix)}/issues`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "New Task", exact: true }).first().click();
-  const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "New task", exact: true }) });
+  await page.getByRole("button", { name: "新建任务", exact: true }).first().click();
+  const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "新建任务", exact: true }) });
   await fillTaskPrompt(dialog.getByRole("textbox", { name: "editable markdown", exact: true }), input.prompt);
   const assignee = dialog.getByRole("button", { name: "Select assignee", exact: true });
   await assignee.click();
@@ -26,13 +26,13 @@ export async function createTaskFromPromptThroughUi(input: {
     const project = dialog.getByRole("group", { name: "Task project and worktrees", exact: true }).getByRole("button").first();
     // Focus opens this selector without toggling an already-open popover closed.
     await project.focus();
-    await page.getByPlaceholder("Search projects...", { exact: true }).fill(input.projectName);
+    await page.getByPlaceholder("搜索项目...", { exact: true }).fill(input.projectName);
     await page.getByRole("button", { name: input.projectName, exact: true }).click();
     await expect(project).toContainText(input.projectName);
   }
   const responsePromise = page.waitForResponse(response => response.request().method() === "POST" &&
     new URL(response.url()).pathname === `/api/companies/${input.companyId}/issues`);
-  await dialog.getByRole("button", { name: "Create task", exact: true }).click();
+  await dialog.getByRole("button", { name: "创建任务", exact: true }).click();
   const response = await responsePromise;
   if (!response.ok()) throw new Error(`Browser task creation failed: ${response.status()}`);
   const issue = await response.json();

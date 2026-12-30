@@ -838,7 +838,7 @@ test.describe("Failed chat task and exact run retry", () => {
           );
         }
         const retry = page
-          .getByRole("button", { name: "Retry", exact: true })
+          .getByRole("button", { name: surface === "agent run" ? "Retry" : "重试", exact: true })
           .filter({ visible: true });
         await expect(retry).toHaveCount(1);
         await retry.click();
@@ -866,10 +866,10 @@ test.describe("Failed chat task and exact run retry", () => {
           await expect(page.getByText(denial, { exact: true })).toBeVisible();
           if (surface !== "agent run") {
             await expect(
-              page.getByText("Run retry failed", { exact: true }),
+              page.getByText("重试运行失败", { exact: true }),
             ).toBeVisible();
             const toast = page.getByRole("listitem").filter({
-              has: page.getByText("Run retry failed", { exact: true }),
+              has: page.getByText("重试运行失败", { exact: true }),
             });
             // Visibility alone accepts opacity:0 during the toast entrance.
             // The operator must actually be able to read the denial.
@@ -902,7 +902,7 @@ test.describe("Failed chat task and exact run retry", () => {
             page.getByText(issue.title, { exact: true }).first(),
           ).toBeVisible();
           await expect(
-            page.getByText("Run retry failed", { exact: true }),
+            page.getByText("重试运行失败", { exact: true }),
           ).toHaveCount(0);
         }
         expect(requests).toHaveLength(1);

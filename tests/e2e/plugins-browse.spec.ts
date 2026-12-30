@@ -52,7 +52,7 @@ test("browse shows capped category blocks that open a full category page", async
     await expect(page.getByRole("radio", { name: "All", exact: true })).toHaveCount(0);
 
     // The Categories list has no counts and opens the same pages.
-    await page.getByRole("button", { name: "插件", exact: true }).click();
+    await page.getByRole("button", { name: "Plugins", exact: true }).click();
     const categories = page.getByRole("navigation", { name: "Categories" });
     await expect(categories.getByRole("button", { name: "Commerce", exact: true })).toBeVisible();
     await categories.getByRole("button", { name: "Commerce", exact: true }).click();

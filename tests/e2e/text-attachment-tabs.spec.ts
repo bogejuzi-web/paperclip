@@ -75,21 +75,21 @@ for (const mobile of [false, true]) {
     await panel.getByRole("button", { name: "Open a new tab", exact: true }).click();
     await page.getByRole("option", { name: /^Artifacts(?: Already open)?$/ }).click();
     const artifactRows = panel.getByTestId("artifacts-v1-list").getByRole("listitem");
-    const markdownRow = artifactRows.filter({ has: page.getByRole("button", { name: "Open in tab: Delivered AGENTS.md", exact: true }) });
+    const markdownRow = artifactRows.filter({ has: page.getByRole("button", { name: "在标签页中打开：Delivered AGENTS.md", exact: true }) });
     const review = markdownRow.getByRole("button", { name: "Open AGENTS.md", exact: true });
     await review.click();
     await expect(review).toHaveAttribute("aria-expanded", "true");
     await expect(panel.getByRole("heading", { name: "File charter", exact: true, level: 1 })).toBeVisible();
-    await expect(panel.getByRole("link", { name: "Download Delivered AGENTS.md", exact: true })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "下载 Delivered AGENTS.md", exact: true })).toBeVisible();
     const cardDownload = page.waitForEvent("download");
-    const textRow = artifactRows.filter({ hasText: "For review" }).filter({ has: page.getByRole("link", { name: "Open notes.txt", exact: true }) });
+    const textRow = artifactRows.filter({ hasText: "待审核" }).filter({ has: page.getByRole("link", { name: "Open notes.txt", exact: true }) });
     await textRow.getByRole("link", { name: "Download notes.txt", exact: true }).click();
     expect(await fs.readFile((await (await cardDownload).path())!)).toEqual(files[1]!.buffer);
     await expectTaskPanelTab(panel, mobile, "Artifacts");
     await textRow.getByRole("link", { name: "Open notes.txt", exact: true }).click();
     await expectTaskPanelTab(panel, mobile, "notes.txt");
     await selectTaskPanelTab(page, panel, mobile, "Artifacts");
-    await panel.getByRole("button", { name: "Open in tab: Delivered AGENTS.md", exact: true }).click();
+    await panel.getByRole("button", { name: "在标签页中打开：Delivered AGENTS.md", exact: true }).click();
     await expectTaskPanelTab(panel, mobile, "AGENTS.md");
   });
 }

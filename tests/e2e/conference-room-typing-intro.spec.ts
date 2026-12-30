@@ -118,7 +118,7 @@ async function runOnboardingWizard(
 
   // Launcher card path (existing companies) — enter the wizard if the
   // route shows a launcher instead of opening the wizard directly.
-  const startBtn = page.getByRole("button", { name: /Start Onboarding/i });
+  const startBtn = page.getByRole("button", { name: /开始引导/i });
   if (await startBtn.count()) await startBtn.first().click();
 
   // Step 0: front door (skipped when the wizard opens on the create path).
@@ -126,8 +126,8 @@ async function runOnboardingWizard(
   if (await frontDoor.count()) await frontDoor.first().click();
 
   // Step 1: company name.
-  await page.getByRole("textbox", { name: "Name", exact: true }).fill(companyName);
-  await page.getByRole("button", { name: /^Continue/ }).click();
+  await page.getByRole("textbox", { name: "名称", exact: true }).fill(companyName);
+  await page.getByRole("button", { name: /^继续/ }).click();
 
   // Step 1's "Next" creates the company; the mission step no longer runs.
 
@@ -135,7 +135,7 @@ async function runOnboardingWizard(
   // name and hires under the neutral `general` role.
   await page.waitForSelector("#onboarding-agent-name", { timeout: 30_000 });
   await page.locator("#onboarding-agent-name").fill(fixtureAgentName);
-  await page.getByRole("button", { name: /^Next$/ }).click();
+  await page.getByRole("button", { name: /^下一步$/ }).click();
 
   // Step 4: pick a model source, then advance. Nothing is selected on arrival
   // — the row is a question, not a confirmation — so the CTA is disabled until
@@ -150,7 +150,7 @@ async function runOnboardingWizard(
   if (signIn) await signIn.complete();
 
   // Step 5: review → Get started opens the standing chat.
-  const getStarted = page.getByRole("button", { name: /Get started/ });
+  const getStarted = page.getByRole("button", { name: /开始使用/ });
   await getStarted.waitFor({ timeout: 20_000 });
   await beforeFinish?.();
   await getStarted.click();
@@ -241,13 +241,13 @@ test.describe("Chat launch after onboarding wizard", () => {
     await page.route("**/cloud-inference/status", route => route.fulfill({ json: { status: "not_issued" } }));
     await page.goto(`/${company.issuePrefix}/onboarding`);
     await page.locator("#onboarding-agent-name").fill(fixtureAgentName);
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "下一步", exact: true }).click();
     const hire = page.waitForRequest(req => req.url().endsWith("/agent-hires") && req.method() === "POST");
-    await page.getByRole("button", { name: "Start free" }).click();
+    await page.getByRole("button", { name: "免费开始" }).click();
     expect((await hire).postDataJSON()).toMatchObject({
       adapterType: "paperclip_runner", runtimeConfig: { cloudTrialInference: true },
     });
-    await page.getByRole("button", { name: "Get started" }).click();
+    await page.getByRole("button", { name: "开始使用" }).click();
     await expect(page.getByText(welcomeFixtureText, { exact: true })).toBeVisible();
     await expectWelcomeCardAboveComposer(page);
     const card = page.getByTestId("task-chat-composer-takeover");
@@ -283,13 +283,13 @@ test.describe("Chat launch after onboarding wizard", () => {
     });
     const companyName = `E2E-ClaudePaste-${Date.now()}`;
     await runOnboardingWizard(page, companyName, { source: /Claude/, complete: async () => {
-      const code = page.getByRole("textbox", { name: "Authorization code", exact: true });
+      const code = page.getByRole("textbox", { name: "授权代码", exact: true });
       await expect(code).toBeVisible({ timeout: 20_000 });
-      await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: "Next", exact: true })).toBeDisabled();
-      await expect(page.getByRole("button", { name: "Connect", exact: true })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "登录", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "下一步", exact: true })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "连接", exact: true })).toHaveCount(0);
       const newTab = page.context().waitForEvent("page");
-      await page.getByRole("link", { name: "Sign in", exact: true }).click();
+      await page.getByRole("link", { name: "登录", exact: true }).click();
       const provider = await newTab;
       await provider.bringToFront();
       await page.bringToFront();
@@ -297,7 +297,7 @@ test.describe("Chat launch after onboarding wizard", () => {
       await page.reload();
       await expect(code).toBeVisible({ timeout: 10_000 });
       await expect(code).toBeEditable();
-      await expect(page.getByRole("button", { name: "Waiting for code…" })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "正在等待代码…" })).toBeDisabled();
       expect(attempts).toBe(1);
       await provider.close();
       await code.evaluate(input => {
@@ -305,9 +305,9 @@ test.describe("Chat launch after onboarding wizard", () => {
         clipboardData.setData("text/plain", "fixture-authorization-code");
         input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
       });
-      const finishing = page.getByRole("status").filter({ hasText: "Finishing sign-in" });
+      const finishing = page.getByRole("status").filter({ hasText: "正在完成登录" });
       await expect(finishing.locator("svg.animate-spin")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Connecting…", exact: true })).toBeDisabled();
+      await expect(page.getByRole("button", { name: "正在连接…", exact: true })).toBeDisabled();
       verified = true;
     } });
     expect(submissions).toBe(1);

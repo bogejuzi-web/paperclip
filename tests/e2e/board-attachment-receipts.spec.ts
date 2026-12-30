@@ -144,8 +144,8 @@ async function openAttachmentChooser(page: Page, composer: Locator) {
 
 test("new-task images survive reload, retain bytes, and clear after creation", async ({ page, request }) => {
   const fixture = await setup(page, request, false);
-  await page.getByRole("button", { name: /^New [Tt]ask$/, exact: true }).first().click();
-  const dialog = page.getByRole("dialog", { name: "New task", exact: true });
+  await page.getByRole("button", { name: /^新建任务$/, exact: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: "新建任务", exact: true });
   const editor = dialog.getByRole("textbox", { name: "editable markdown", exact: true });
   await editor.fill("Keep the caption and image after reload.");
   const chooser = await openAttachmentChooser(page, dialog);
@@ -169,19 +169,19 @@ test("new-task images survive reload, retain bytes, and clear after creation", a
   await expect.poll(() => page.evaluate(() => Object.entries(localStorage)
     .some(([key, value]) => key.startsWith("paperclip:issue-draft:") && value.includes("Keep the caption")))).toBe(true);
   await page.reload();
-  await page.getByRole("button", { name: /^New [Tt]ask$/, exact: true }).first().click();
+  await page.getByRole("button", { name: /^新建任务$/, exact: true }).first().click();
   await expect(editor).toContainText("Keep the caption and image after reload.");
   await expect(dialog.getByRole("img", { name: "board-fresh.png", exact: true })).toBeVisible();
   const upload = page.waitForResponse((response) => response.request().method() === "POST"
     && /\/issues\/[^/]+\/attachments$/.test(new URL(response.url()).pathname));
-  await dialog.getByRole("button", { name: "Create task", exact: true }).click();
+  await dialog.getByRole("button", { name: "创建任务", exact: true }).click();
   const attachment = await body<Attachment>(await upload);
   const content = await request.get(attachment.contentPath);
   expect(content.ok()).toBe(true);
   expect(await content.body()).toEqual(files[1]!.buffer);
   await expect(dialog).toBeHidden();
   await page.reload();
-  await page.getByRole("button", { name: /^New [Tt]ask$/, exact: true }).first().click();
+  await page.getByRole("button", { name: /^新建任务$/, exact: true }).first().click();
   await expect(dialog.getByRole("img")).toHaveCount(0);
 });
 
@@ -204,11 +204,11 @@ test("two open tabs retain their staged images when either tab saves or creates 
   await setup(page, request, false);
   const second = await context.newPage();
   await second.goto(page.url());
-  const dialogs = [page, second].map((tab) => tab.getByRole("dialog", { name: "New task", exact: true }));
+  const dialogs = [page, second].map((tab) => tab.getByRole("dialog", { name: "新建任务", exact: true }));
   for (const [index, tab] of [page, second].entries()) {
-    await tab.getByRole("button", { name: /^New [Tt]ask$/, exact: true }).first().click();
+    await tab.getByRole("button", { name: /^新建任务$/, exact: true }).first().click();
     await dialogs[index]!.getByRole("textbox", { name: "editable markdown", exact: true }).fill(`Keep tab ${index + 1}'s image.`);
-    await expect(dialogs[index]!.getByRole("button", { name: "Create task", exact: true })).toBeEnabled();
+    await expect(dialogs[index]!.getByRole("button", { name: "创建任务", exact: true })).toBeEnabled();
   }
   const savedNames = () => page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -231,14 +231,14 @@ test("two open tabs retain their staged images when either tab saves or creates 
     await expect(dialogs[index]!.getByRole("img", { name: `tab-${index + 1}.png`, exact: true })).toBeVisible();
     await expect.poll(savedNames).toEqual(index === 0 ? ["tab-1.png"] : ["tab-1.png", "tab-2.png"]);
   }
-  await dialogs[0]!.getByRole("button", { name: "Create task", exact: true }).click();
+  await dialogs[0]!.getByRole("button", { name: "创建任务", exact: true }).click();
   await expect(dialogs[0]!).toBeHidden();
   await expect.poll(savedNames).toEqual(["tab-2.png"]);
   await second.reload();
-  await second.getByRole("button", { name: /^New [Tt]ask$/, exact: true }).first().click();
+  await second.getByRole("button", { name: /^新建任务$/, exact: true }).first().click();
   await expect(dialogs[1]!.getByRole("img", { name: "tab-2.png", exact: true })).toBeVisible();
   await dialogs[1]!.getByRole("textbox", { name: "editable markdown", exact: true }).fill("Create the remaining tab's image.");
-  await dialogs[1]!.getByRole("button", { name: "Create task", exact: true }).click();
+  await dialogs[1]!.getByRole("button", { name: "创建任务", exact: true }).click();
   await expect(dialogs[1]!).toBeHidden();
   await expect.poll(savedNames).toEqual([]);
   await second.close();
