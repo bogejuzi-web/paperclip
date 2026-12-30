@@ -459,7 +459,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-6794");
 
-    const hideToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]');
+    const hideToggle = container.querySelector<HTMLButtonElement>('button[aria-label="隐藏属性"]');
     expect(hideToggle).not.toBeNull();
     await act(async () => {
       hideToggle!.click();
@@ -467,7 +467,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     await flush();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"]');
     expect(showToggle).not.toBeNull();
     await act(async () => {
       showToggle!.click();
@@ -570,7 +570,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
     });
     await flush();
 
-    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"]');
+    const showToggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"]');
     expect(showToggle).not.toBeNull();
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).toBeNull();
 
@@ -581,7 +581,7 @@ describe("IssueDetail & AgentChat mobile parity", () => {
 
     expect(document.querySelector('[data-testid="mobile-task-side-panel"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="task-side-panel-sentinel"]')?.textContent).toContain("PAP-9001");
-    expect(container.querySelector<HTMLButtonElement>('button[aria-label="Hide properties"]')).not.toBeNull();
+    expect(container.querySelector<HTMLButtonElement>('button[aria-label="隐藏属性"]')).not.toBeNull();
   });
 
   it("does not move an existing Recents task to the top when opened passively", async () => {

@@ -265,7 +265,7 @@ describe("AgentBulkRoster column picker and Created by column", () => {
     expect(rows[1].textContent).toContain("—");
 
     const retryButton = [...container.querySelectorAll("button")].find(
-      (btn) => btn.textContent?.trim() === "Retry",
+      (btn) => btn.textContent?.trim() === "重试",
     )!;
     expect(retryButton).toBeDefined();
 

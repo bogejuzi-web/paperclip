@@ -185,7 +185,7 @@ it("keeps tasks from the successful batch visible and retries the failed batch",
   await waitForRow(container, 0, "History task 1");
   await waitForRow(container, 100, "Task unavailable");
   const retry = container.querySelector<HTMLButtonElement>('[role="alert"] button');
-  expect(retry?.textContent).toBe("Retry");
+  expect(retry?.textContent).toBe("重试");
   await act(async () => retry?.click());
   await waitForRow(container, 100, "History task 101");
   expect(container.querySelector('[role="alert"]')).toBeNull();

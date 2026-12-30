@@ -107,7 +107,7 @@ test("Coordinator agent switching preserves drafts and opens one conversation on
   const f = await setup(request, { agentCount: 2 });
   try {
     await page.goto(f.route);
-    await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "工作区导航" })).toBeVisible();
     const editor = page.getByTestId("task-chat-composer-input").locator('[contenteditable="true"]');
     const contacts = page.getByRole("complementary", { name: "Chat contacts", exact: true });
     const switchTo = async (name: string) => {

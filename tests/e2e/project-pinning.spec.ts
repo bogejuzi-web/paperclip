@@ -20,9 +20,9 @@ test("pin a project from the Projects list and open a task from its sidebar row"
   const projectsPath = `/${company.issuePrefix}/projects`;
   await page.goto(projectsPath);
   const main = page.getByRole("main");
-  const nav = page.getByRole("navigation", { name: "Workspace navigation" });
+  const nav = page.getByRole("navigation", { name: "工作区导航" });
   const folder = nav.getByRole("button", { name: projectName, exact: true });
-  await main.getByRole("button", { name: `Pin ${projectName}`, exact: true }).click();
+  await main.getByRole("button", { name: `固定 ${projectName}`, exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === projectsPath);
   await expect(folder).toHaveAttribute("aria-expanded", "false");
 
@@ -40,6 +40,6 @@ test("pin a project from the Projects list and open a task from its sidebar row"
   await expect(page).toHaveURL((url) => url.pathname.includes(`/issues/${task.identifier}`));
 
   await page.goto(projectsPath);
-  await main.getByRole("button", { name: `Unpin ${projectName}`, exact: true }).click();
+  await main.getByRole("button", { name: `取消固定 ${projectName}`, exact: true }).click();
   await expect(folder).toHaveCount(0);
 });

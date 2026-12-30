@@ -421,7 +421,7 @@ describe("AgentChat desktop side panel toggle", () => {
   }
 
   async function clickToggle() {
-    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="Show properties"], button[aria-label="Hide properties"]');
+    const toggle = container.querySelector<HTMLButtonElement>('button[aria-label="显示属性"], button[aria-label="隐藏属性"]');
     expect(toggle).not.toBeNull();
     await act(async () => toggle!.click());
     await flush();
@@ -442,7 +442,7 @@ describe("AgentChat desktop side panel toggle", () => {
   it("opens the drawer with the chat task list before the chat is saved", async () => {
     localStorage.setItem("paperclip:panel-visible", "false");
     await renderChat(null);
-    expect(container.querySelector('button[aria-label="Show properties"]')).not.toBeNull();
+    expect(container.querySelector('button[aria-label="显示属性"]')).not.toBeNull();
     await clickToggle();
     const aside = container.querySelector("aside");
     expect(aside?.getAttribute("aria-hidden")).not.toBe("true");

@@ -290,7 +290,7 @@ test("retired Chat opt-outs do not interrupt active turns or hide existing histo
   const f = await setup(request);
   try {
     await page.goto(f.route);
-    await expect(page.getByRole("navigation", { name: "Workspace navigation" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "工作区导航" })).toBeVisible();
     await send(page, { action: "delayed" });
     await expect(
       page.getByText("Turn started before feature disable.", { exact: true }),

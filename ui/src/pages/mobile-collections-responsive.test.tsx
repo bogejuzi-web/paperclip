@@ -399,16 +399,16 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
   it("stacks Dashboard charts into 1 column on mobile and aligns summary cards to uniform height", async () => {
     renderWithClient(<Dashboard />);
     await vi.waitFor(() => {
-      const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "Agents Enabled");
+      const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "已启用智能体");
       expect(metricLabel).toBeDefined();
     });
 
-    const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "Agents Enabled");
+    const metricLabel = Array.from(container.querySelectorAll("p")).find((el) => el.textContent === "已启用智能体");
     const metricGrid = metricLabel?.closest(".grid");
     expect(metricGrid?.className).toContain("auto-rows-fr");
     expect(metricGrid?.className).toContain("items-stretch");
 
-    const chartHeading = Array.from(container.querySelectorAll("*")).find((el) => el.textContent === "Run Activity");
+    const chartHeading = Array.from(container.querySelectorAll("*")).find((el) => el.textContent === "运行活动");
     const chartGrid = chartHeading?.closest(".grid");
     expect(chartGrid?.className).toContain("grid-cols-1");
     expect(chartGrid?.className).toContain("sm:grid-cols-2");
@@ -433,10 +433,10 @@ describe("mobile collections, tables, popovers, and settings polish", () => {
 
     renderWithClient(<Agents />);
     await vi.waitFor(() => {
-      expect(container.querySelector('button[aria-label="Chat with Codie"]')).not.toBeNull();
+      expect(container.querySelector('button[aria-label="与 Codie 聊天"]')).not.toBeNull();
     });
 
-    const chatButton = container.querySelector<HTMLButtonElement>('button[aria-label="Chat with Codie"]');
+    const chatButton = container.querySelector<HTMLButtonElement>('button[aria-label="与 Codie 聊天"]');
     expect(chatButton).not.toBeNull();
     expect(chatButton!.className).toContain("pointer-coarse:opacity-100");
   });
