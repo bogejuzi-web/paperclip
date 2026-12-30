@@ -124,7 +124,7 @@ test.describe("Announcement placement on a new company's first task", () => {
       const accountBox = await box(accountTrigger, "account menu trigger");
       expect.soft(overlapArea(card, accountBox), `${label}: announcement overlaps account menu`).toBe(0);
       await accountTrigger.click();
-      await expect.soft(page.getByRole("dialog", { name: "Account" })).toBeVisible();
+      await expect.soft(page.getByRole("dialog", { name: "账户" })).toBeVisible();
       await page.keyboard.press("Escape");
     }
   });

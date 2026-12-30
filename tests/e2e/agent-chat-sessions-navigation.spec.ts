@@ -159,7 +159,7 @@ test("secondary chat navigation preserves layout, unique conversations, history,
       }),
     );
     await page.goto(`/${f.company.issuePrefix}/dashboard`);
-    await page.getByRole("link", { name: /^Chat(?:\s|$)/ }).click();
+    await page.getByRole("link", { name: /^聊天(?:\s|$)/ }).click();
     expect(await json(await request.get(`/api/companies/${f.company.id}/primary-agent/me`))).toMatchObject({
       primaryAgentId: f.agents[0].id, initialized: true,
     });
@@ -219,7 +219,7 @@ test("secondary chat navigation preserves layout, unique conversations, history,
     await expect(editor).toContainText("Unsent draft for Alpha");
     await expect(chatLinks).toHaveCount(chatNames.length);
 
-    await page.getByRole("link", { name: /^Chat(?:\s|$)/ }).click();
+    await page.getByRole("link", { name: /^聊天(?:\s|$)/ }).click();
     await expect(alphaLink).toHaveAttribute("aria-current", "page");
     await expect(editor).toContainText("Unsent draft for Alpha");
     expect(await sidebar.boundingBox()).toEqual(landingBounds);
@@ -232,7 +232,7 @@ test("secondary chat navigation preserves layout, unique conversations, history,
       },
     }));
     await idle(request, betaPath);
-    await page.getByRole("link", { name: /^Chat(?:\s|$)/ }).click();
+    await page.getByRole("link", { name: /^聊天(?:\s|$)/ }).click();
     await expect(alphaLink).toHaveAttribute("aria-current", "page");
     await betaLink.click();
     await expect(betaLink).toHaveAttribute("aria-current", "page");
